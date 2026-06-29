@@ -14,3 +14,9 @@ npm run dev
 ```bash
 npm run build
 ```
+
+## Project Docs
+
+- `GDD.md` captures the current game design direction.
+- `VISUAL.md` captures the visual direction and UI rules.
+- `CHANGELOG.md` tracks notable updates.

@@ -524,26 +524,19 @@ function App() {
 }
 
 function ExpeditionRoute({ from, to, progress }) {
-  const x = from.x + (to.x - from.x) * progress;
-  const y = from.y + (to.y - from.y) * progress;
-  const angle = Math.atan2(to.y - from.y, to.x - from.x) * (180 / Math.PI);
+  const activeX = from.x + (to.x - from.x) * progress;
+  const activeY = from.y + (to.y - from.y) * progress;
 
   return (
-    <div className="expeditionLayer" aria-hidden="true">
+    <div className="expeditionLayer" style={{ "--from-x": `${from.x}%`, "--from-y": `${from.y}%`, "--to-x": `${to.x}%`, "--to-y": `${to.y}%` }} aria-hidden="true">
       <svg className="expeditionRoute" viewBox="0 0 100 100" preserveAspectRatio="none">
         <line className="routeTrack" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
-        <line className="routeTrail" x1={from.x} y1={from.y} x2={x} y2={y} />
+        <line className="routeProgress" x1={from.x} y1={from.y} x2={activeX} y2={activeY} />
+        <line className="routeSignal" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
       </svg>
-      <span className="shipMarker" style={{ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) rotate(${angle}deg)` }}>
-        <span className="shipFlame" />
-        <span className="shipSprite">
-          <span className="shipWing shipWingTop" />
-          <span className="shipWing shipWingBottom" />
-          <span className="shipBody" />
-          <span className="shipNose" />
-          <span className="shipCockpit" />
-        </span>
-      </span>
+      <span className="routeParticle particleOne" />
+      <span className="routeParticle particleTwo" />
+      <span className="routeParticle particleThree" />
     </div>
   );
 }

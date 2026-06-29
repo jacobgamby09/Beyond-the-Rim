@@ -134,155 +134,83 @@ button:disabled {
 }
 
 .routeTrack,
-.routeTrail {
+.routeProgress,
+.routeSignal {
   vector-effect: non-scaling-stroke;
 }
 
 .routeTrack {
-  stroke: rgba(105, 228, 255, 0.14);
-  stroke-dasharray: 2 7;
+  stroke: rgba(105, 228, 255, 0.12);
+  stroke-dasharray: 2 8;
   stroke-linecap: round;
-  stroke-width: 2;
+  stroke-width: 2.2;
 }
 
-.routeTrail {
-  filter: drop-shadow(0 0 7px rgba(105, 228, 255, 0.8));
-  stroke: rgba(105, 228, 255, 0.66);
+.routeProgress {
+  filter: drop-shadow(0 0 8px rgba(105, 228, 255, 0.68));
+  stroke: rgba(105, 228, 255, 0.42);
   stroke-linecap: round;
-  stroke-width: 2.6;
+  stroke-width: 3;
 }
 
-.shipMarker {
-  align-items: center;
-  display: flex;
-  height: 46px;
-  justify-content: center;
-  position: absolute;
-  width: 58px;
-  z-index: 4;
+.routeSignal {
+  animation: routeFlow 1.15s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(255, 212, 73, 0.74));
+  stroke: rgba(255, 212, 73, 0.92);
+  stroke-dasharray: 0.1 7.5;
+  stroke-linecap: round;
+  stroke-width: 4.2;
 }
 
-.shipSprite {
-  animation: shipBob 1.25s ease-in-out infinite;
-  height: 32px;
-  position: absolute;
-  width: 46px;
-}
-
-.shipBody {
-  background:
-    linear-gradient(90deg, #f15d2f 0 22%, #ffd244 23% 58%, #19c9ff 59% 100%);
-  border: 2px solid rgba(255, 255, 255, 0.82);
-  border-radius: 46% 60% 60% 46%;
-  box-shadow:
-    inset -8px -7px 9px rgba(74, 35, 111, 0.32),
-    0 0 18px rgba(255, 211, 68, 0.5);
-  height: 24px;
-  left: 8px;
-  position: absolute;
-  top: 4px;
-  width: 32px;
-  z-index: 2;
-}
-
-.shipNose {
-  border-bottom: 11px solid transparent;
-  border-left: 16px solid #f7f8ff;
-  border-top: 11px solid transparent;
-  filter: drop-shadow(0 0 5px rgba(105, 228, 255, 0.52));
-  height: 0;
-  left: 34px;
-  position: absolute;
-  top: 5px;
-  width: 0;
-  z-index: 3;
-}
-
-.shipCockpit {
-  background:
-    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92), transparent 24%),
-    linear-gradient(135deg, #83f1ff, #315edc);
-  border: 2px solid rgba(255, 255, 255, 0.75);
+.routeParticle {
+  animation: routeParticleTravel 2s linear infinite;
+  background: radial-gradient(circle, #fff 0 18%, #ffd449 19% 42%, rgba(105, 228, 255, 0.75) 43% 68%, transparent 69%);
   border-radius: 999px;
-  box-shadow: 0 0 10px rgba(105, 228, 255, 0.76);
-  height: 13px;
-  left: 24px;
+  filter: drop-shadow(0 0 8px rgba(255, 212, 73, 0.88));
+  height: 14px;
+  left: var(--from-x);
+  opacity: 0;
   position: absolute;
-  top: 9px;
-  width: 13px;
-  z-index: 4;
+  top: var(--from-y);
+  transform: translate(-50%, -50%);
+  width: 14px;
 }
 
-.shipWing {
-  background: linear-gradient(135deg, #ff4fab, #7d4dff);
-  border: 1px solid rgba(255, 255, 255, 0.58);
-  box-shadow: 0 0 9px rgba(255, 79, 171, 0.52);
-  height: 12px;
-  left: 14px;
-  position: absolute;
-  width: 20px;
-  z-index: 1;
+.particleTwo {
+  animation-delay: 0.66s;
 }
 
-.shipWingTop {
-  border-radius: 12px 14px 3px 12px;
-  top: -1px;
-  transform: rotate(-24deg);
+.particleThree {
+  animation-delay: 1.32s;
 }
 
-.shipWingBottom {
-  border-radius: 12px 3px 14px 12px;
-  bottom: -1px;
-  transform: rotate(24deg);
-}
-
-.shipFlame {
-  animation: engineFlicker 260ms ease-in-out infinite alternate;
-  background:
-    radial-gradient(circle at 72% 50%, rgba(255, 255, 255, 0.9), transparent 18%),
-    linear-gradient(90deg, transparent, rgba(105, 228, 255, 0.7) 34%, #ffd244 67%, #ff5c36);
-  border-radius: 999px 0 0 999px;
-  filter: blur(0.2px) drop-shadow(0 0 10px rgba(255, 211, 68, 0.9));
-  height: 9px;
-  left: -3px;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-}
-
-.shipMarker::after {
-  background: radial-gradient(ellipse, rgba(105, 228, 255, 0.28), transparent 70%);
-  border-radius: 999px;
-  content: "";
-  height: 34px;
-  left: 4px;
-  position: absolute;
-  top: 6px;
-  width: 48px;
-  z-index: -1;
-}
-
-@keyframes shipBob {
-  0%,
-  100% {
-    transform: translateY(-1px);
-  }
-
-  50% {
-    transform: translateY(1px);
-  }
-}
-
-@keyframes engineFlicker {
-  from {
-    opacity: 0.72;
-    transform: translateY(-50%) scaleX(0.86);
-  }
-
+@keyframes routeFlow {
   to {
+    stroke-dashoffset: -7.6;
+  }
+}
+
+@keyframes routeParticleTravel {
+  0% {
+    left: var(--from-x);
+    opacity: 0;
+    top: var(--from-y);
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+
+  12% {
     opacity: 1;
-    transform: translateY(-50%) scaleX(1.08);
+  }
+
+  82% {
+    opacity: 1;
+  }
+
+  100% {
+    left: var(--to-x);
+    opacity: 0;
+    top: var(--to-y);
+    transform: translate(-50%, -50%) scale(1);
   }
 }
 

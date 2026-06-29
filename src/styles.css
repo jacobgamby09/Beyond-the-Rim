@@ -1,0 +1,1045 @@
+:root {
+  --bg: #080817;
+  --ink: #f8fbff;
+  --muted: rgba(248, 251, 255, 0.68);
+  --panel: rgba(12, 13, 31, 0.82);
+  --panel-strong: rgba(20, 21, 44, 0.94);
+  --line: rgba(255, 255, 255, 0.12);
+  --cyan: #69e4ff;
+  --green: #72f0ac;
+  --yellow: #ffd449;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.75);
+  opacity: 0.46;
+}
+
+.app,
+.galaxyScreen {
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+  width: 100vw;
+}
+
+.galaxyScreen {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 71, 171, 0.14), transparent 24%),
+    radial-gradient(circle at 84% 72%, rgba(105, 228, 255, 0.12), transparent 26%),
+    linear-gradient(160deg, #141830, #090a18 52%, #070611);
+}
+
+.mapStage {
+  cursor: grab;
+  height: 100%;
+  overflow: hidden;
+  position: absolute;
+  touch-action: none;
+  width: 100%;
+}
+
+.mapStage:active {
+  cursor: grabbing;
+}
+
+.mapTransform {
+  height: 100%;
+  position: absolute;
+  transform-origin: center center;
+  width: 100%;
+  will-change: transform;
+}
+
+.starfield {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.9) 1px, transparent 2px),
+    radial-gradient(circle at 42% 12%, rgba(255, 255, 255, 0.45) 1px, transparent 2px),
+    radial-gradient(circle at 71% 24%, rgba(255, 255, 255, 0.55) 1px, transparent 2px),
+    radial-gradient(circle at 30% 72%, rgba(255, 255, 255, 0.55) 1px, transparent 2px),
+    radial-gradient(circle at 84% 84%, rgba(255, 255, 255, 0.52) 1px, transparent 2px);
+  background-size:
+    130px 140px,
+    190px 160px,
+    230px 220px,
+    170px 210px,
+    280px 260px;
+  inset: -10%;
+  opacity: 0.68;
+  position: absolute;
+}
+
+.nebula {
+  border-radius: 999px;
+  filter: blur(14px);
+  position: absolute;
+}
+
+.nebulaA {
+  background: radial-gradient(circle, rgba(255, 73, 130, 0.22), transparent 68%);
+  height: 62vmin;
+  left: -12vmin;
+  top: 8vmin;
+  width: 62vmin;
+}
+
+.nebulaB {
+  background: radial-gradient(circle, rgba(29, 217, 180, 0.16), transparent 70%);
+  bottom: -16vmin;
+  height: 70vmin;
+  right: -22vmin;
+  width: 70vmin;
+}
+
+.expeditionLayer {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+}
+
+.expeditionRoute {
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  position: absolute;
+  width: 100%;
+}
+
+.routeTrack,
+.routeTrail {
+  vector-effect: non-scaling-stroke;
+}
+
+.routeTrack {
+  stroke: rgba(105, 228, 255, 0.14);
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.routeTrail {
+  filter: drop-shadow(0 0 7px rgba(105, 228, 255, 0.8));
+  stroke: rgba(105, 228, 255, 0.66);
+  stroke-linecap: round;
+  stroke-width: 2.6;
+}
+
+.shipMarker {
+  align-items: center;
+  display: flex;
+  height: 46px;
+  justify-content: center;
+  position: absolute;
+  width: 58px;
+  z-index: 4;
+}
+
+.shipSprite {
+  animation: shipBob 1.25s ease-in-out infinite;
+  height: 32px;
+  position: absolute;
+  width: 46px;
+}
+
+.shipBody {
+  background:
+    linear-gradient(90deg, #f15d2f 0 22%, #ffd244 23% 58%, #19c9ff 59% 100%);
+  border: 2px solid rgba(255, 255, 255, 0.82);
+  border-radius: 46% 60% 60% 46%;
+  box-shadow:
+    inset -8px -7px 9px rgba(74, 35, 111, 0.32),
+    0 0 18px rgba(255, 211, 68, 0.5);
+  height: 24px;
+  left: 8px;
+  position: absolute;
+  top: 4px;
+  width: 32px;
+  z-index: 2;
+}
+
+.shipNose {
+  border-bottom: 11px solid transparent;
+  border-left: 16px solid #f7f8ff;
+  border-top: 11px solid transparent;
+  filter: drop-shadow(0 0 5px rgba(105, 228, 255, 0.52));
+  height: 0;
+  left: 34px;
+  position: absolute;
+  top: 5px;
+  width: 0;
+  z-index: 3;
+}
+
+.shipCockpit {
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92), transparent 24%),
+    linear-gradient(135deg, #83f1ff, #315edc);
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: 999px;
+  box-shadow: 0 0 10px rgba(105, 228, 255, 0.76);
+  height: 13px;
+  left: 24px;
+  position: absolute;
+  top: 9px;
+  width: 13px;
+  z-index: 4;
+}
+
+.shipWing {
+  background: linear-gradient(135deg, #ff4fab, #7d4dff);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  box-shadow: 0 0 9px rgba(255, 79, 171, 0.52);
+  height: 12px;
+  left: 14px;
+  position: absolute;
+  width: 20px;
+  z-index: 1;
+}
+
+.shipWingTop {
+  border-radius: 12px 14px 3px 12px;
+  top: -1px;
+  transform: rotate(-24deg);
+}
+
+.shipWingBottom {
+  border-radius: 12px 3px 14px 12px;
+  bottom: -1px;
+  transform: rotate(24deg);
+}
+
+.shipFlame {
+  animation: engineFlicker 260ms ease-in-out infinite alternate;
+  background:
+    radial-gradient(circle at 72% 50%, rgba(255, 255, 255, 0.9), transparent 18%),
+    linear-gradient(90deg, transparent, rgba(105, 228, 255, 0.7) 34%, #ffd244 67%, #ff5c36);
+  border-radius: 999px 0 0 999px;
+  filter: blur(0.2px) drop-shadow(0 0 10px rgba(255, 211, 68, 0.9));
+  height: 9px;
+  left: -3px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+}
+
+.shipMarker::after {
+  background: radial-gradient(ellipse, rgba(105, 228, 255, 0.28), transparent 70%);
+  border-radius: 999px;
+  content: "";
+  height: 34px;
+  left: 4px;
+  position: absolute;
+  top: 6px;
+  width: 48px;
+  z-index: -1;
+}
+
+@keyframes shipBob {
+  0%,
+  100% {
+    transform: translateY(-1px);
+  }
+
+  50% {
+    transform: translateY(1px);
+  }
+}
+
+@keyframes engineFlicker {
+  from {
+    opacity: 0.72;
+    transform: translateY(-50%) scaleX(0.86);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scaleX(1.08);
+  }
+}
+
+.topOverlay {
+  align-items: flex-start;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  left: max(14px, env(safe-area-inset-left));
+  pointer-events: none;
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 8;
+}
+
+.titleCluster,
+.resourceStrip,
+.missionPill,
+.quickSheet,
+.zoomControls button {
+  backdrop-filter: blur(18px);
+  background: rgba(8, 10, 24, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+}
+
+.titleCluster,
+.resourceStrip {
+  border-radius: 8px;
+  pointer-events: auto;
+}
+
+.titleCluster {
+  display: grid;
+  gap: 2px;
+  min-height: 52px;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.titleCluster span {
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.titleCluster strong {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.resourceStrip {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(42px, 1fr));
+  min-height: 52px;
+  padding: 8px;
+}
+
+.resourceStrip span {
+  align-items: center;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+
+.resourceStrip svg,
+.missionPill svg,
+.statChip svg,
+.resourceDetail svg {
+  color: var(--cyan);
+}
+
+.resourceStrip strong {
+  font-size: 12px;
+}
+
+.missionPill {
+  align-items: center;
+  border-radius: 8px;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 8px;
+  grid-template-columns: auto 1fr auto;
+  left: 50%;
+  min-height: 50px;
+  overflow: hidden;
+  padding: 11px 14px;
+  position: absolute;
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 28px));
+  z-index: 8;
+}
+
+.missionPill span,
+.missionPill strong {
+  position: relative;
+  z-index: 1;
+}
+
+.missionPill i {
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  bottom: 0;
+  height: 3px;
+  left: 0;
+  position: absolute;
+}
+
+.zoomControls {
+  display: grid;
+  gap: 8px;
+  position: absolute;
+  right: max(14px, env(safe-area-inset-right));
+  top: 92px;
+  z-index: 8;
+}
+
+.zoomControls button,
+.inspectTop button,
+.sheetClose {
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  display: flex;
+  height: 42px;
+  justify-content: center;
+  width: 42px;
+}
+
+.planet {
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  height: 116px;
+  padding: 0;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 150px;
+  z-index: 2;
+}
+
+.planetGlow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--planet), transparent 56%), transparent 68%);
+  border-radius: 999px;
+  height: calc(var(--size) + 46px);
+  left: 50%;
+  position: absolute;
+  top: calc(50% - 16px);
+  transform: translate(-50%, -50%);
+  width: calc(var(--size) + 46px);
+}
+
+.planetBody {
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.8), transparent 12%),
+    radial-gradient(ellipse at 62% 68%, rgba(0, 0, 0, 0.2), transparent 24%),
+    linear-gradient(145deg, color-mix(in srgb, var(--planet), white 18%), var(--accent));
+  border-radius: 999px;
+  box-shadow:
+    inset -16px -19px 24px rgba(0, 0, 0, 0.22),
+    0 0 30px color-mix(in srgb, var(--planet), transparent 48%);
+  display: block;
+  height: var(--size);
+  margin: 0 auto 8px;
+  overflow: hidden;
+  position: relative;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+  width: var(--size);
+}
+
+.planetBody span {
+  background:
+    radial-gradient(circle at 35% 42%, rgba(255, 255, 255, 0.24) 0 9%, transparent 10%),
+    radial-gradient(circle at 68% 35%, rgba(0, 0, 0, 0.18) 0 12%, transparent 13%),
+    linear-gradient(165deg, transparent 18%, rgba(255, 255, 255, 0.16) 19% 27%, transparent 28% 100%);
+  inset: 0;
+  position: absolute;
+}
+
+.planet:hover .planetBody,
+.planet.selected .planetBody {
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--planet), transparent 86%),
+    0 0 48px color-mix(in srgb, var(--planet), transparent 30%);
+  transform: scale(1.08);
+}
+
+.planet.missionTarget .planetBody {
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--planet), transparent 86%),
+    0 0 56px color-mix(in srgb, var(--planet), transparent 24%);
+}
+
+.planet.missionTarget::after {
+  animation: targetPulse 1.7s ease-out infinite;
+  border: 2px solid color-mix(in srgb, var(--planet), white 16%);
+  border-radius: 999px;
+  content: "";
+  height: calc(var(--size) + 30px);
+  left: 50%;
+  position: absolute;
+  top: calc(50% - 16px);
+  transform: translate(-50%, -50%);
+  width: calc(var(--size) + 30px);
+}
+
+@keyframes targetPulse {
+  0% {
+    opacity: 0.76;
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.28);
+  }
+}
+
+.home .planetBody {
+  box-shadow:
+    0 0 0 12px rgba(105, 228, 255, 0.1),
+    0 0 56px rgba(105, 228, 255, 0.44);
+}
+
+.planet small {
+  background: rgba(9, 10, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 11px;
+  max-width: 132px;
+  overflow: hidden;
+  padding: 4px 8px;
+  position: relative;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hidden {
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.hidden .planetBody {
+  background: #25283a;
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.04);
+}
+
+.colonyRing {
+  border: 2px solid var(--green);
+  border-radius: 999px;
+  height: calc(var(--size) + 18px);
+  left: 50%;
+  position: absolute;
+  top: calc(50% - 16px);
+  transform: translate(-50%, -50%);
+  width: calc(var(--size) + 18px);
+}
+
+.quickSheet {
+  border-radius: 8px 8px 0 0;
+  bottom: 0;
+  left: 50%;
+  padding: 16px;
+  position: absolute;
+  transform: translateX(-50%);
+  width: min(520px, 100vw);
+  z-index: 10;
+}
+
+.sheetClose {
+  background: rgba(255, 255, 255, 0.08);
+  position: absolute;
+  right: 14px;
+  top: 14px;
+}
+
+.quickPlanet {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  padding-right: 48px;
+}
+
+.miniPlanet {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--planet), white 16%), var(--accent));
+  border-radius: 999px;
+  box-shadow: 0 0 26px color-mix(in srgb, var(--planet), transparent 45%);
+  height: 48px;
+  width: 48px;
+}
+
+.quickPlanet p,
+.quickPlanet small {
+  display: block;
+  margin: 0;
+}
+
+.quickPlanet p {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.quickPlanet small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.quickActions {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 16px;
+}
+
+.primaryAction,
+.secondaryAction,
+.fullAction,
+.bigLaunch,
+.upgradeItem {
+  align-items: center;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  font-weight: 900;
+  gap: 8px;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 14px;
+}
+
+.primaryAction,
+.bigLaunch {
+  background: var(--yellow);
+  color: #1b1530;
+}
+
+.secondaryAction {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+
+.fullAction.secondary {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+}
+
+.inspectScreen,
+.resourceScreen {
+  background:
+    radial-gradient(circle at 48% 26%, color-mix(in srgb, var(--planet, #69e4ff), transparent 72%), transparent 34%),
+    linear-gradient(165deg, color-mix(in srgb, var(--accent, #1b234f), #141830 68%), #080817 62%);
+  inset: 0;
+  overflow-y: auto;
+  padding: max(14px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: 20;
+}
+
+.inspectStars {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255, 255, 255, 0.75) 1px, transparent 2px),
+    radial-gradient(circle at 78% 22%, rgba(255, 255, 255, 0.7) 1px, transparent 2px),
+    radial-gradient(circle at 24% 75%, rgba(255, 255, 255, 0.48) 1px, transparent 2px),
+    radial-gradient(circle at 88% 82%, rgba(255, 255, 255, 0.46) 1px, transparent 2px);
+  background-size:
+    150px 180px,
+    220px 180px,
+    190px 230px,
+    260px 260px;
+  inset: 0;
+  opacity: 0.52;
+  pointer-events: none;
+  position: fixed;
+}
+
+.inspectTop {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto;
+  max-width: 520px;
+  position: relative;
+  z-index: 2;
+}
+
+.inspectTop button {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.inspectTop span {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.planetHero {
+  margin: 30px auto 0;
+  max-width: 520px;
+  min-height: 420px;
+  position: relative;
+  text-align: center;
+  z-index: 1;
+}
+
+.planetHero p {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.planetHero h1 {
+  font-size: clamp(38px, 12vw, 70px);
+  line-height: 0.95;
+  margin: 0;
+}
+
+.heroPlanet {
+  background:
+    radial-gradient(circle at 34% 25%, rgba(255, 255, 255, 0.78), transparent 13%),
+    linear-gradient(145deg, color-mix(in srgb, var(--planet), white 16%), var(--accent));
+  border-radius: 999px;
+  box-shadow:
+    inset -32px -38px 48px rgba(0, 0, 0, 0.22),
+    0 0 80px color-mix(in srgb, var(--planet), transparent 44%);
+  height: min(58vw, 255px);
+  left: 50%;
+  overflow: hidden;
+  position: absolute;
+  top: 138px;
+  transform: translateX(-50%);
+  width: min(58vw, 255px);
+}
+
+.heroPlanet span,
+.heroPlanet i {
+  position: absolute;
+}
+
+.heroPlanet span {
+  background:
+    linear-gradient(160deg, transparent 10%, rgba(255, 255, 255, 0.22) 11% 17%, transparent 18% 100%),
+    radial-gradient(circle at 68% 38%, rgba(0, 0, 0, 0.16) 0 10%, transparent 11%),
+    radial-gradient(circle at 40% 68%, rgba(255, 255, 255, 0.14) 0 13%, transparent 14%);
+  inset: 0;
+}
+
+.heroPlanet i {
+  border: 18px solid color-mix(in srgb, var(--accent), transparent 34%);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  border-radius: 50%;
+  height: 46%;
+  left: -10%;
+  opacity: 0.38;
+  top: 54%;
+  transform: rotate(-14deg);
+  width: 120%;
+}
+
+.inspectPanel {
+  background: transparent;
+  border-radius: 0;
+  color: var(--ink);
+  margin: 0 auto;
+  max-width: 520px;
+  min-height: 38vh;
+  padding: 0 8px 18px;
+  position: relative;
+  z-index: 3;
+}
+
+.statRow {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.statChip {
+  align-items: center;
+  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  display: grid;
+  gap: 4px;
+  min-height: 78px;
+  padding: 10px;
+}
+
+.statChip span {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.statChip strong {
+  font-size: 15px;
+}
+
+.progressBlock,
+.infoCard,
+.resourceDetail,
+.upgradeItem,
+.logStack p {
+  background: #f1f3fb;
+  border-radius: 8px;
+}
+
+.progressBlock {
+  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  margin-top: 14px;
+  padding: 12px;
+}
+
+.progressLabel {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.progressLabel span {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.bar {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.bar span {
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transition: width 220ms linear;
+}
+
+.infoCard {
+  backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  margin-top: 12px;
+  padding: 14px;
+}
+
+.infoCard strong {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.infoCard p {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.infoCard small {
+  color: #ff9df4;
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 8px;
+}
+
+.infoCard.success {
+  background: rgba(114, 240, 172, 0.12);
+}
+
+.fullAction,
+.bigLaunch {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.bigLaunch {
+  font-size: 16px;
+  justify-content: space-between;
+  min-height: 58px;
+}
+
+.cost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cost span {
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 5px 8px;
+}
+
+.compact {
+  margin-top: 6px;
+}
+
+.upgradeStack,
+.logStack,
+.resourceList {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.upgradeItem {
+  background: #f1f3fb;
+  color: #17142a;
+  justify-content: flex-start;
+  min-height: 72px;
+  text-align: left;
+  width: 100%;
+}
+
+.upgradeItem svg {
+  color: #315edc;
+  flex: 0 0 auto;
+}
+
+.upgradeItem span {
+  min-width: 0;
+}
+
+.upgradeItem strong,
+.upgradeItem small {
+  display: block;
+}
+
+.upgradeItem small {
+  color: #697087;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.logStack p {
+  color: #62677a;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 0;
+  padding: 10px;
+}
+
+.resourceScreen {
+  --planet: #69e4ff;
+  --accent: #1b234f;
+}
+
+.resourceList {
+  margin: 28px auto 12px;
+  max-width: 520px;
+}
+
+.resourceDetail {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: auto 1fr auto;
+  padding: 14px;
+}
+
+.resourceDetail strong,
+.resourceDetail span,
+.resourceDetail small {
+  display: block;
+}
+
+.resourceDetail strong {
+  color: #17142a;
+  font-size: 22px;
+}
+
+.resourceDetail span {
+  color: #35394a;
+  font-weight: 900;
+}
+
+.resourceDetail small {
+  color: #697087;
+  font-size: 12px;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.resourceDetail em {
+  color: #315edc;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.resourceScreen > .infoCard {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 520px;
+}
+
+@media (min-width: 720px) {
+  .quickSheet {
+    border-radius: 8px;
+    bottom: 22px;
+  }
+
+  .topOverlay {
+    left: 22px;
+    right: 22px;
+    top: 22px;
+  }
+
+  .resourceStrip {
+    grid-template-columns: repeat(4, 64px);
+  }
+}
+
+@media (max-width: 520px) {
+  .titleCluster strong {
+    font-size: 18px;
+  }
+
+  .resourceStrip {
+    gap: 4px;
+    padding: 7px 6px;
+  }
+
+  .resourceStrip strong {
+    font-size: 11px;
+  }
+
+  .quickActions {
+    grid-template-columns: 1fr;
+  }
+
+  .planetHero {
+    min-height: 470px;
+  }
+
+  .inspectPanel {
+    padding: 0 8px 16px;
+  }
+}

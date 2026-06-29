@@ -188,6 +188,8 @@ function App() {
   const [discoveryMult, setDiscoveryMult] = useState(1);
   const [durationMult, setDurationMult] = useState(1);
   const [mapView, setMapView] = useState({ scale: 1, x: 0, y: 0 });
+  const [mapSize, setMapSize] = useState({ width: 0, height: 0 });
+  const mapStageRef = useRef(null);
   const panRef = useRef({ dragging: false, x: 0, y: 0, view: mapView, pointers: new Map(), pinchDistance: 0, pinchScale: 1 });
 
   const selected = planets.find((planet) => planet.id === selectedId);
@@ -218,6 +220,18 @@ function App() {
 
     return () => clearInterval(timer);
   }, [income, planets, discoveryMult]);
+
+  useEffect(() => {
+    function updateMapSize() {
+      const box = mapStageRef.current?.getBoundingClientRect();
+      if (!box) return;
+      setMapSize({ width: box.width, height: box.height });
+    }
+
+    updateMapSize();
+    window.addEventListener("resize", updateMapSize);
+    return () => window.removeEventListener("resize", updateMapSize);
+  }, []);
 
   function canAfford(cost) {
     if (!cost) return true;
@@ -406,12 +420,12 @@ function App() {
   return (
     <main className="app">
       <section className="galaxyScreen">
-        <div className="mapStage" onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
+        <div ref={mapStageRef} className="mapStage" onWheel={onWheel} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
           <div className="mapTransform" style={{ transform: `translate(${mapView.x}px, ${mapView.y}px) scale(${mapView.scale})` }}>
             <div className="starfield" />
             <div className="nebula nebulaA" />
             <div className="nebula nebulaB" />
-            {mission && missionPlanet && homePlanet && <ExpeditionRoute from={homePlanet} to={missionPlanet} progress={missionProgress} />}
+            {mission && missionPlanet && homePlanet && <ExpeditionRoute from={homePlanet} to={missionPlanet} progress={missionProgress} mapSize={mapSize} />}
             {planets.map((planet) => (
               <button
                 key={planet.id}
@@ -523,22 +537,46 @@ function App() {
   );
 }
 
-function ExpeditionRoute({ from, to, progress }) {
-  const activeX = from.x + (to.x - from.x) * progress;
-  const activeY = from.y + (to.y - from.y) * progress;
+function ExpeditionRoute({ from, to, progress, mapSize }) {
+  const route = getSurfaceRoute(from, to, mapSize);
+  const activeX = route.start.x + (route.end.x - route.start.x) * progress;
+  const activeY = route.start.y + (route.end.y - route.start.y) * progress;
 
   return (
-    <div className="expeditionLayer" style={{ "--from-x": `${from.x}%`, "--from-y": `${from.y}%`, "--to-x": `${to.x}%`, "--to-y": `${to.y}%` }} aria-hidden="true">
+    <div className="expeditionLayer" style={{ "--from-x": `${route.start.x}%`, "--from-y": `${route.start.y}%`, "--to-x": `${route.end.x}%`, "--to-y": `${route.end.y}%` }} aria-hidden="true">
       <svg className="expeditionRoute" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <line className="routeTrack" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
-        <line className="routeProgress" x1={from.x} y1={from.y} x2={activeX} y2={activeY} />
-        <line className="routeSignal" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />
+        <line className="routeTrack" x1={route.start.x} y1={route.start.y} x2={route.end.x} y2={route.end.y} />
+        <line className="routeProgress" x1={route.start.x} y1={route.start.y} x2={activeX} y2={activeY} />
+        <line className="routeSignal" x1={route.start.x} y1={route.start.y} x2={route.end.x} y2={route.end.y} />
       </svg>
       <span className="routeParticle particleOne" />
       <span className="routeParticle particleTwo" />
       <span className="routeParticle particleThree" />
     </div>
   );
+}
+
+function getSurfaceRoute(from, to, mapSize) {
+  if (!mapSize.width || !mapSize.height) {
+    return { start: { x: from.x, y: from.y }, end: { x: to.x, y: to.y } };
+  }
+
+  const fromPx = { x: (from.x / 100) * mapSize.width, y: (from.y / 100) * mapSize.height };
+  const toPx = { x: (to.x / 100) * mapSize.width, y: (to.y / 100) * mapSize.height };
+  const dx = toPx.x - fromPx.x;
+  const dy = toPx.y - fromPx.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const unit = { x: dx / length, y: dy / length };
+  const fromRadius = from.size / 2;
+  const toRadius = to.size / 2;
+
+  const startPx = { x: fromPx.x + unit.x * fromRadius, y: fromPx.y + unit.y * fromRadius };
+  const endPx = { x: toPx.x - unit.x * toRadius, y: toPx.y - unit.y * toRadius };
+
+  return {
+    start: { x: (startPx.x / mapSize.width) * 100, y: (startPx.y / mapSize.height) * 100 },
+    end: { x: (endPx.x / mapSize.width) * 100, y: (endPx.y / mapSize.height) * 100 },
+  };
 }
 
 function InspectView({

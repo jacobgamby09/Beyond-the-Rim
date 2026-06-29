@@ -7,6 +7,7 @@ All notable changes to Beyond the Rim will be documented in this file.
 - Added `GDD.md` to capture the current game design direction.
 - Added `CHANGELOG.md` to track project updates going forward.
 - Established the default workflow that completed updates should be committed and pushed to GitHub.
+- Adjusted expedition routes so they connect to the visible surface of planets instead of their centers.
 
 ## [2026-06-29]
 

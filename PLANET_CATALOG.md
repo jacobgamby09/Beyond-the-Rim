@@ -16,6 +16,19 @@ Each planet should be generated from:
 - **Discovery Table**: weighted possible outcomes.
 - **Visual Recipe**: colors, markings, glow, and surface motifs.
 
+Visual references live in `Visuals/` and should be treated as mood/reference packs, not exact final assets.
+
+Recommended reference mapping:
+
+| Reference | Best Use |
+| --- | --- |
+| `planet-pack-neon-grid.png` | clean readable map planets |
+| `planet-pack-colorful-icons.png` | broad early archetype variety |
+| `planet-pack-bright-grid.png` | cheerful early-game worlds |
+| `planet-pack-anomaly-set.png` | anomaly, signal, hazard, and rare worlds |
+| `planet-pack-elemental-orbs.png` | frozen, volcanic, energy, and exotic worlds |
+| `planet-pack-orbital-machines.png` | artificial, colonized, machine, or late-game worlds |
+
 ## Size
 
 Size affects number of breakpoints and approximate planet scale.

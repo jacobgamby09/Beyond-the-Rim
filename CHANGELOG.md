@@ -10,6 +10,7 @@ All notable changes to Beyond the Rim will be documented in this file.
 - Adjusted expedition routes so they connect to the visible surface of planets instead of their centers.
 - Expanded `GDD.md` with the planned crew, resource, upgrade, procedural discovery, and talent tree direction.
 - Added `PLANET_CATALOG.md` with initial planet archetypes and generation rules.
+- Renamed visual reference assets into stable kebab-case names and documented the planet reference packs.
 
 ## [2026-06-29]
 

@@ -16,7 +16,7 @@ The first screen should always read as a galaxy scene. Avoid making the main vie
 
 ## Reference Notes
 
-Use `Visuals/Planet inpection.jpg` for planet inspection composition:
+Use `Visuals/planet-inspection-reference.jpg` for planet inspection composition:
 
 - full-screen planet scene
 - large centered planet
@@ -24,7 +24,7 @@ Use `Visuals/Planet inpection.jpg` for planet inspection composition:
 - text directly on colored space background
 - no large white content slab
 
-Use `Visuals/Generel visual vibes.jpg` and `Visuals/Generel visual vibes 2.jpg` for general tone:
+Use `Visuals/galaxy-ui-reference.jpg` and `Visuals/ui-planet-list-reference.jpg` for general tone:
 
 - saturated planets
 - clean mobile-card proportions
@@ -32,9 +32,9 @@ Use `Visuals/Generel visual vibes.jpg` and `Visuals/Generel visual vibes 2.jpg` 
 - soft glow and starfield
 - rounded but not overly bubbly UI
 
-Use `Visuals/Planets.png` as extra reference for planet shape language, surface markings, color variation, and readable small-scale silhouettes.
+Use the `Visuals/planet-pack-*.png` files as references for planet shape language, surface markings, color variation, and readable small-scale silhouettes.
 
-Use `Visuals/spaceships*.png` for ship language:
+Use the `Visuals/spaceship-*.png` files for ship language:
 
 - clear top-down silhouettes
 - colorful hulls
@@ -42,6 +42,26 @@ Use `Visuals/spaceships*.png` for ship language:
 - fins/wings
 - bright engine flame
 - small ships must remain readable at icon size
+
+## Visual Asset Index
+
+Keep filenames stable, lowercase, and descriptive. Prefer kebab-case when adding new references.
+
+Current reference groups:
+
+- `Visuals/galaxy-ui-reference.jpg`: broad galaxy/UI mood reference.
+- `Visuals/ui-planet-list-reference.jpg`: mobile planet list and card composition reference.
+- `Visuals/planet-inspection-reference.jpg`: full-screen planet inspection composition.
+- `Visuals/planet-pack-neon-grid.png`: saturated round planets with simple readable markings.
+- `Visuals/planet-pack-colorful-icons.png`: varied colorful planet icons with rings, craters, and glow.
+- `Visuals/planet-pack-bright-grid.png`: high-variety planets for early archetype exploration.
+- `Visuals/planet-pack-anomaly-set.png`: strange planets, spiky silhouettes, and anomaly-friendly shapes.
+- `Visuals/planet-pack-elemental-orbs.png`: elemental orbs for frozen, volcanic, toxic, energy, and rare planets.
+- `Visuals/planet-pack-orbital-machines.png`: orbital/machine-like planets for advanced or artificial worlds.
+- `Visuals/spaceship-pack-silhouettes.png`: compact ship silhouettes for map and fleet readability.
+- `Visuals/spaceship-pack-technical.png`: more technical ship variations and blueprint mood.
+- `Visuals/spaceship-pack-colorful.png`: colorful ship identities for player-built vessels.
+- `Visuals/spaceship-upgrades-reference.jpg`: hangar and ship upgrade screen inspiration.
 
 ## Palette
 

@@ -87,7 +87,7 @@ For the home base, the action is:
 
 Planet details live inside the full-screen inspection view, not on the galaxy map.
 
-Planned interaction update:
+Current interaction update:
 
 - A discovered but unvisited planet should have a sparse inspection UI.
 - The primary available action is **Send Expedition**.
@@ -192,7 +192,7 @@ Current expedition tell:
 
 The previous small spaceship sprite was removed because it did not match the desired visual quality.
 
-Planned expedition loop:
+Current expedition loop:
 
 1. inspect an unvisited/available planet
 2. choose **Send Expedition**
@@ -294,7 +294,7 @@ Design intent:
 - important one-time discoveries should eventually run out
 - colonized planets become long-term passive resource generators
 
-Planned map states:
+Current map states:
 
 - **Greyed/Out of Range**: known to exist, but current equipment cannot inspect or travel there.
 - **Discovered/New**: visible and available, but never visited; should show a `New` marker.
@@ -304,7 +304,7 @@ Planned map states:
 - **Surveyed**: planet has no unknown survey breakpoints remaining.
 - **Colonized**: planet has an active outpost/generator economy.
 
-Surveying should show progress on the galaxy map, likely as a small progress bar under the planet marker.
+Surveying shows progress on the galaxy map as a small progress bar under the planet marker.
 
 ## Outposts
 
@@ -446,6 +446,11 @@ Implemented:
 - base inspection
 - expedition timer
 - animated expedition route
+- expedition crew assignment overlay with +/- controls
+- automatic travel -> survey -> action-required expedition phases
+- map state badges and survey progress bars
+- procedural discovery breakpoints for generated planets
+- first crew roster and crew bonus model
 - loot/discovery rewards
 - base upgrades
 - shipyard unlock

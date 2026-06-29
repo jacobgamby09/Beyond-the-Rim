@@ -2,8 +2,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowLeft,
+  AlertTriangle,
   Bot,
   Boxes,
+  Check,
   ChevronRight,
   CircleDot,
   Database,
@@ -16,8 +18,11 @@ import {
   Radar,
   Rocket,
   Satellite,
+  Shield,
   Sparkles,
   Timer,
+  Users,
+  Wrench,
   X,
   Zap,
 } from "lucide-react";
@@ -26,8 +31,141 @@ import "./styles.css";
 const TICK_MS = 250;
 const MIN_ZOOM = 0.72;
 const MAX_ZOOM = 2.45;
+const SHIP_CREW_CAPACITY = 3;
 
-const initialPlanets = [
+const crewTypes = [
+  {
+    id: "scouts",
+    label: "Scouts",
+    icon: Radar,
+    bonus: "Survey speed",
+  },
+  {
+    id: "engineers",
+    label: "Engineers",
+    icon: Wrench,
+    bonus: "Generator quality",
+  },
+  {
+    id: "scientists",
+    label: "Scientists",
+    icon: Database,
+    bonus: "Data and rare finds",
+  },
+  {
+    id: "security",
+    label: "Security",
+    icon: Shield,
+    bonus: "Hazard protection",
+  },
+];
+
+const planetArchetypes = {
+  barren: {
+    label: "Barren/Dust",
+    primary: "alloy",
+    secondary: "fuel",
+    table: { lowCache: 32, mediumCache: 27, highCache: 6, generator: 17, hazard: 8, rare: 10 },
+    caches: ["Surface Scrap Field", "Buried Cargo Pod", "Fuel Canister Wreck"],
+    generators: [
+      { title: "Metal Ridge", resource: "alloy", base: 0.9, detail: "A stable ridge can support a permanent extraction rig." },
+      { title: "Solar Flats", resource: "fuel", base: 0.5, detail: "Wide reflective plains can feed a small fuel refinery." },
+    ],
+    hazards: [
+      { title: "Dust Collapse", security: 1, detail: "Loose regolith swallows the landing zone without a perimeter team." },
+      { title: "Micro-Meteor Swarm", security: 1, detail: "A short meteor burst forces the crew into cover." },
+    ],
+    rare: [
+      { title: "Reactor Plate", reward: { artifacts: 1, data: 3 }, detail: "A scorched plate from an old reactor still carries usable design data." },
+      { title: "Dense Alloy Seed", reward: { alloy: 38, data: 2 }, detail: "An unusually pure alloy core is embedded below the surface." },
+    ],
+  },
+  frozen: {
+    label: "Frozen",
+    primary: "fuel",
+    secondary: "alloy",
+    table: { lowCache: 28, mediumCache: 24, highCache: 6, generator: 20, hazard: 12, rare: 10 },
+    caches: ["Ice Pocket", "Frozen Supply Crate", "Cryo Data Fragment"],
+    generators: [
+      { title: "Subsurface Ice Vein", resource: "fuel", base: 1.25, detail: "A pressurized ice vein can become a durable fuel depot." },
+      { title: "Geothermal Melt Channel", resource: "fuel", base: 0.95, detail: "A warm fracture keeps the ice soft enough to refine." },
+    ],
+    hazards: [
+      { title: "Freezing Storm", security: 1, detail: "Whiteout conditions threaten to strand the survey team." },
+      { title: "Ice Burrow Collapse", security: 1, detail: "The upper crust cracks under the landing skids." },
+    ],
+    rare: [
+      { title: "Cryo Catalyst", reward: { artifacts: 1, fuel: 18 }, detail: "A strange frozen compound improves future fuel storage." },
+      { title: "Ancient Melt Map", reward: { data: 10 }, detail: "Subsurface routes have been etched into the ice by something old." },
+    ],
+  },
+  signal: {
+    label: "Signal",
+    primary: "data",
+    secondary: "fuel",
+    table: { lowCache: 20, mediumCache: 18, highCache: 4, generator: 12, hazard: 18, rare: 20, route: 8 },
+    caches: ["Signal Echo", "Buried Relay Fragment", "Encoded Cache"],
+    generators: [
+      { title: "Ancient Relay", resource: "data", base: 0.42, detail: "The relay can be stabilized into a passive data source." },
+      { title: "Listening Array", resource: "data", base: 0.5, detail: "A ring of silent antennae still points toward the core." },
+    ],
+    hazards: [
+      { title: "Signal Feedback", security: 1, detail: "The transmission overloads basic suit systems." },
+      { title: "Drone Guardian", security: 2, detail: "A small defense drone wakes as the crew approaches the signal." },
+    ],
+    rare: [
+      { title: "Strange Signal", reward: { artifacts: 1, data: 12 }, detail: "The signal contains a map fragment that should not exist." },
+      { title: "Route Fragment", reward: { artifacts: 1, data: 8 }, detail: "A partial route toward the galactic center resolves in the noise." },
+    ],
+  },
+  volcanic: {
+    label: "Volcanic",
+    primary: "alloy",
+    secondary: "fuel",
+    table: { lowCache: 22, mediumCache: 24, highCache: 8, generator: 18, hazard: 20, rare: 8 },
+    caches: ["Thermal Vent Fuel", "Hardened Alloy Flow", "Heat-Shield Wreckage"],
+    generators: [
+      { title: "Geothermal Plant Site", resource: "fuel", base: 1.15, detail: "A deep vent could power a permanent refinery." },
+      { title: "Magma Tap", resource: "alloy", base: 1.65, detail: "Molten seams expose heavy metals close to the surface." },
+    ],
+    hazards: [
+      { title: "Lava Surge", security: 2, detail: "The terrain shifts faster than the survey team can map it." },
+      { title: "Toxic Plume", security: 1, detail: "A chemical vent rolls across the site." },
+    ],
+    rare: [
+      { title: "Thermal Lens", reward: { artifacts: 1, fuel: 24 }, detail: "A crystalline lens bends heat into a focused beam." },
+    ],
+  },
+  ruin: {
+    label: "Ruin",
+    primary: "data",
+    secondary: "alloy",
+    table: { lowCache: 16, mediumCache: 18, highCache: 6, generator: 12, hazard: 18, rare: 22, route: 8 },
+    caches: ["Archive Shard", "Sealed Vault", "Ancient Parts Cache"],
+    generators: [
+      { title: "Archive Core", resource: "data", base: 0.72, detail: "A broken archive can be restored into a long-term data machine." },
+      { title: "Relic Reactor", resource: "fuel", base: 0.85, detail: "The reactor is old, but still warmer than it should be." },
+    ],
+    hazards: [
+      { title: "Guardian Drone", security: 2, detail: "An automated guardian patrols the ruin perimeter." },
+      { title: "Sealed Defense System", security: 2, detail: "The ruin starts closing around the crew." },
+    ],
+    rare: [
+      { title: "Ancient Core", reward: { artifacts: 2, data: 20 }, detail: "A compact machine core hums with impossible age." },
+      { title: "Core Route Cipher", reward: { artifacts: 1, data: 26 }, detail: "A cipher names a path deeper into the galaxy." },
+    ],
+  },
+};
+
+const sizeBreakpointCounts = {
+  tiny: 2,
+  small: 3,
+  medium: 4,
+  large: 5,
+  huge: 6,
+};
+
+const rawInitialPlanets = [
   {
     id: "home",
     name: "Kepler Base",
@@ -46,7 +184,12 @@ const initialPlanets = [
     id: "dust",
     name: "Dust Moon",
     type: "mining",
-    status: "known",
+    archetype: "barren",
+    status: "new",
+    sizeClass: "small",
+    richness: "normal",
+    danger: "low",
+    categoryHints: ["lowCache", "generator", "mediumCache"],
     x: 30,
     y: 31,
     color: "#f0a35c",
@@ -64,7 +207,12 @@ const initialPlanets = [
     id: "frozen",
     name: "Frozen Rock",
     type: "fuel",
-    status: "known",
+    archetype: "frozen",
+    status: "new",
+    sizeClass: "medium",
+    richness: "normal",
+    danger: "low",
+    categoryHints: ["lowCache", "generator", "hazard", "mediumCache"],
     x: 72,
     y: 36,
     color: "#83f1ff",
@@ -82,7 +230,12 @@ const initialPlanets = [
     id: "signal",
     name: "Signal Shard",
     type: "research",
-    status: "known",
+    archetype: "signal",
+    status: "new",
+    sizeClass: "medium",
+    richness: "rich",
+    danger: "moderate",
+    categoryHints: ["lowCache", "rare", "hazard", "generator"],
     x: 58,
     y: 75,
     color: "#ba7cff",
@@ -100,7 +253,12 @@ const initialPlanets = [
     id: "basalt",
     name: "Basalt Veil",
     type: "mining",
-    status: "fog",
+    archetype: "volcanic",
+    status: "locked",
+    sizeClass: "medium",
+    richness: "rich",
+    danger: "moderate",
+    categoryHints: ["mediumCache", "hazard", "generator", "highCache"],
     x: 19,
     y: 63,
     color: "#ff6e56",
@@ -118,7 +276,12 @@ const initialPlanets = [
     id: "iris",
     name: "Iris Gate",
     type: "anomaly",
-    status: "fog",
+    archetype: "ruin",
+    status: "locked",
+    sizeClass: "large",
+    richness: "pristine",
+    danger: "high",
+    categoryHints: ["rare", "hazard", "generator", "rare", "route"],
     x: 82,
     y: 66,
     color: "#49e39a",
@@ -133,6 +296,8 @@ const initialPlanets = [
     outpost: { kind: "Scanner Array", produces: "data", base: 0.72, cost: { alloy: 220, data: 42 } },
   },
 ];
+
+const initialPlanets = rawInitialPlanets.map(createPlanet);
 
 const upgrades = [
   {
@@ -172,6 +337,247 @@ const upgrades = [
   },
 ];
 
+function createPlanet(planet) {
+  if (planet.status === "home") return planet;
+  const archetype = planetArchetypes[planet.archetype] || planetArchetypes.barren;
+  return {
+    ...planet,
+    profile: archetype.label,
+    visited: false,
+    foundDiscoveries: [],
+    generatorsFound: [],
+    survey: {
+      sizeClass: planet.sizeClass,
+      richness: planet.richness,
+      danger: planet.danger,
+      discoveries: createSurveySites(planet, archetype),
+    },
+  };
+}
+
+function createSurveySites(planet, archetype) {
+  const rng = seededRandom(hashString(`${planet.id}-${planet.archetype}-${planet.sizeClass}`));
+  const count = sizeBreakpointCounts[planet.sizeClass] || 3;
+  const breakpoints = createBreakpoints(count, rng);
+
+  return breakpoints.map((at, index) => {
+    const hintedCategory = planet.categoryHints?.[index];
+    const category = hintedCategory || rollWeighted(archetype.table, rng);
+    return createDiscovery({ planet, archetype, category, at, index, rng });
+  });
+}
+
+function createBreakpoints(count, rng) {
+  const points = [];
+  for (let index = 0; index < count; index += 1) {
+    if (index === count - 1) {
+      points.push(100);
+      continue;
+    }
+    const base = ((index + 1) / count) * 100;
+    const jitter = Math.round((rng() - 0.5) * 12);
+    points.push(clamp(Math.round(base + jitter), points[index - 1] ? points[index - 1] + 14 : 18, 92));
+  }
+  return points;
+}
+
+function createDiscovery({ planet, archetype, category, at, index, rng }) {
+  const id = `${planet.id}-site-${index}`;
+  if (category === "generator") {
+    const generator = pick(archetype.generators, rng);
+    return {
+      id,
+      at,
+      category,
+      title: generator.title,
+      detail: generator.detail,
+      reward: { data: planet.richness === "pristine" ? 6 : 3 },
+      generator,
+    };
+  }
+
+  if (category === "hazard") {
+    const hazard = pick(archetype.hazards, rng);
+    return {
+      id,
+      at,
+      category,
+      title: hazard.title,
+      detail: hazard.detail,
+      reward: { data: planet.danger === "high" ? 8 : 3 },
+      security: hazard.security,
+    };
+  }
+
+  if (category === "rare" || category === "route") {
+    const rare = pick(archetype.rare, rng);
+    return {
+      id,
+      at,
+      category: "rare",
+      title: rare.title,
+      detail: rare.detail,
+      reward: rare.reward,
+    };
+  }
+
+  const resource = rng() > 0.34 ? archetype.primary : archetype.secondary;
+  const range = getCacheRange(category, planet.richness);
+  const amount = Math.round(range[0] + rng() * (range[1] - range[0]));
+  const cacheName = pick(archetype.caches, rng);
+
+  return {
+    id,
+    at,
+    category,
+    title: cacheName,
+    detail: `Survey team located a ${category === "highCache" ? "large" : category === "mediumCache" ? "useful" : "small"} ${label(resource)} cache.`,
+    reward: { [resource]: amount, data: category === "highCache" ? 4 : 1 },
+  };
+}
+
+function getCacheRange(category, richness) {
+  const richnessMult = { poor: 0.72, normal: 1, rich: 1.35, pristine: 1.7 }[richness] || 1;
+  const ranges = {
+    lowCache: [8, 17],
+    mediumCache: [20, 36],
+    highCache: [48, 86],
+  };
+  const base = ranges[category] || ranges.lowCache;
+  return base.map((value) => Math.round(value * richnessMult));
+}
+
+function rollWeighted(table, rng) {
+  const entries = Object.entries(table);
+  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+  let roll = rng() * total;
+  for (const [key, weight] of entries) {
+    roll -= weight;
+    if (roll <= 0) return key;
+  }
+  return entries[0][0];
+}
+
+function pick(items, rng) {
+  return items[Math.floor(rng() * items.length)];
+}
+
+function hashString(value) {
+  let hash = 1779033703 ^ value.length;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = Math.imul(hash ^ value.charCodeAt(index), 3432918353);
+    hash = (hash << 13) | (hash >>> 19);
+  }
+  return hash >>> 0;
+}
+
+function seededRandom(seed) {
+  let value = seed;
+  return function next() {
+    value += 0x6d2b79f5;
+    let result = value;
+    result = Math.imul(result ^ (result >>> 15), result | 1);
+    result ^= result + Math.imul(result ^ (result >>> 7), result | 61);
+    return ((result ^ (result >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function getCrewTotal(crew) {
+  return crewTypes.reduce((total, type) => total + (crew[type.id] || 0), 0);
+}
+
+function getCrewBonus(crew) {
+  const scouts = crew.scouts || 0;
+  const engineers = crew.engineers || 0;
+  const scientists = crew.scientists || 0;
+  const security = crew.security || 0;
+  return {
+    surveyMult: 1 + scouts * 0.24 + scientists * 0.08,
+    generatorMult: 1 + engineers * 0.18,
+    dataMult: 1 + scientists * 0.18,
+    rareMult: 1 + scientists * 0.12,
+    cacheMult: 1 + scouts * 0.04 + engineers * 0.05,
+    securityScore: security,
+  };
+}
+
+function getSurveyRate(crew, discoveryMult) {
+  return 3.8 * getCrewBonus(crew).surveyMult * discoveryMult;
+}
+
+function expeditionFuelCost(planet, crew) {
+  return Math.ceil((planet?.cost || 0) + getCrewTotal(crew) * 2);
+}
+
+function getDefaultCrewForPlanet(planet, roster) {
+  const selected = { scouts: 0, engineers: 0, scientists: 0, security: 0 };
+  const add = (id) => {
+    if ((selected[id] || 0) >= (roster[id] || 0)) return;
+    if (getCrewTotal(selected) >= SHIP_CREW_CAPACITY) return;
+    selected[id] += 1;
+  };
+
+  add("scouts");
+  if (planet?.archetype === "signal" || planet?.archetype === "ruin") add("scientists");
+  if (planet?.archetype === "barren" || planet?.archetype === "frozen" || planet?.archetype === "volcanic") add("engineers");
+  if (planet?.danger !== "low") add("security");
+  if (getCrewTotal(selected) === 1) add("scouts");
+  return selected;
+}
+
+function getPlanetState(planet, mission) {
+  if (planet.status === "home") return "home";
+  if (mission?.planetId === planet.id) {
+    if (mission.phase === "travel") return "enRoute";
+    if (mission.phase === "survey") return "surveying";
+    if (mission.phase === "action") return "actionRequired";
+  }
+  if (planet.colony) return "colonized";
+  if (planet.status === "locked") return "locked";
+  if (planet.discovery >= 100) return "surveyed";
+  if (planet.visited || planet.discovery > 0) return "discovered";
+  return "newPlanet";
+}
+
+function planetStateLabel(state) {
+  return {
+    home: "Home Base",
+    newPlanet: "New",
+    discovered: "Surveyed partially",
+    enRoute: "En route",
+    surveying: "Surveying",
+    actionRequired: "Action required",
+    surveyed: "Surveyed",
+    colonized: "Colonized",
+    locked: "Out of range",
+  }[state] || "Unknown";
+}
+
+function getNextDiscovery(planet, progress) {
+  const found = new Set(planet.foundDiscoveries || []);
+  return planet.survey?.discoveries.find((discovery) => !found.has(discovery.id) && discovery.at <= progress);
+}
+
+function getActiveDiscovery(planet, mission) {
+  if (!mission || mission.phase !== "action" || mission.planetId !== planet.id) return null;
+  return planet.survey?.discoveries.find((discovery) => discovery.id === mission.actionId) || null;
+}
+
+function getFoundDiscoveries(planet) {
+  const found = new Set(planet.foundDiscoveries || []);
+  return planet.survey?.discoveries.filter((discovery) => found.has(discovery.id)) || [];
+}
+
+function applyPlanetUnlocks(planets) {
+  const surveyed = planets.filter((planet) => planet.id !== "home" && planet.discovery >= 100).length;
+  return planets.map((planet) => {
+    if (planet.status !== "locked") return planet;
+    if (planet.id === "basalt" && surveyed >= 2) return { ...planet, status: "new" };
+    if (planet.id === "iris" && surveyed >= 3) return { ...planet, status: "new" };
+    return planet;
+  });
+}
+
 function App() {
   const [resources, setResources] = useState({ fuel: 32, alloy: 0, data: 0, artifacts: 0 });
   const [income, setIncome] = useState({ fuel: 0.8, alloy: 0, data: 0 });
@@ -180,7 +586,9 @@ function App() {
   const [inspectId, setInspectId] = useState(null);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [mission, setMission] = useState(null);
+  const [expeditionDraft, setExpeditionDraft] = useState(null);
   const [log, setLog] = useState(["Scout probe online. Three nearby bodies are within range."]);
+  const [crew] = useState({ scouts: 2, engineers: 1, scientists: 1, security: 1 });
   const [purchased, setPurchased] = useState({});
   const [ships, setShips] = useState(0);
   const [shipCost, setShipCost] = useState({ alloy: 120, data: 18 });
@@ -194,11 +602,12 @@ function App() {
 
   const selected = planets.find((planet) => planet.id === selectedId);
   const inspected = planets.find((planet) => planet.id === inspectId);
-  const visiblePlanets = planets.filter((planet) => planet.status !== "fog");
+  const draftPlanet = expeditionDraft ? planets.find((planet) => planet.id === expeditionDraft.planetId) : null;
+  const visiblePlanets = planets.filter((planet) => planet.status !== "locked");
   const coreDistance = Math.max(98220 - visiblePlanets.length * 85 - planets.filter((planet) => planet.colony).length * 210, 0);
   const missionPlanet = mission ? planets.find((planet) => planet.id === mission.planetId) : null;
   const homePlanet = planets.find((planet) => planet.id === "home");
-  const missionProgress = mission ? 1 - mission.remaining / mission.total : 0;
+  const missionProgress = mission?.phase === "travel" ? 1 - mission.travelRemaining / mission.travelTotal : 0;
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -211,10 +620,22 @@ function App() {
 
       setMission((current) => {
         if (!current) return null;
-        const remaining = Math.max(0, current.remaining - TICK_MS / 1000);
-        if (remaining > 0) return { ...current, remaining };
-        completeMission(current.planetId);
-        return null;
+        const planet = planets.find((item) => item.id === current.planetId);
+        if (!planet) return null;
+
+        if (current.phase === "travel") {
+          const travelRemaining = Math.max(0, current.travelRemaining - TICK_MS / 1000);
+          if (travelRemaining > 0) return { ...current, travelRemaining };
+          setPlanets((items) => items.map((item) => (item.id === current.planetId ? { ...item, visited: true } : item)));
+          addLog(`${planet.name}: landing complete. Survey team deployed.`);
+          return { ...current, phase: "survey", travelRemaining: 0 };
+        }
+
+        if (current.phase === "survey") {
+          return advanceSurvey(current, planet);
+        }
+
+        return current;
       });
     }, TICK_MS);
 
@@ -257,7 +678,6 @@ function App() {
   }
 
   function selectPlanet(planet) {
-    if (planet.status === "fog") return;
     setSelectedId(planet.id);
   }
 
@@ -267,55 +687,163 @@ function App() {
     setSelectedId(null);
   }
 
-  function sendProbe(planet) {
-    if (!planet || planet.status === "home" || mission || resources.fuel < planet.cost) return;
-    spend({ fuel: planet.cost });
-    const duration = Math.max(3, planet.duration * durationMult);
-    setMission({ planetId: planet.id, total: duration, remaining: duration });
+  function openExpeditionDraft(planet) {
+    if (!planet || planet.status === "home" || planet.status === "locked" || mission) return;
+    setExpeditionDraft({ planetId: planet.id, crew: getDefaultCrewForPlanet(planet, crew) });
     setSelectedId(null);
-    addLog(`Probe launched toward ${planet.name}.`);
   }
 
-  function completeMission(planetId) {
-    const planet = planets.find((item) => item.id === planetId);
-    if (!planet) return;
-
-    const gained = {};
-    Object.entries(planet.loot).forEach(([key, range]) => {
-      gained[key] = roll(range[0], range[1]);
+  function adjustDraftCrew(typeId, delta) {
+    setExpeditionDraft((current) => {
+      if (!current) return current;
+      const nextCrew = { ...current.crew };
+      const currentValue = nextCrew[typeId] || 0;
+      const nextValue = clamp(currentValue + delta, 0, crew[typeId] || 0);
+      nextCrew[typeId] = nextValue;
+      if (getCrewTotal(nextCrew) > SHIP_CREW_CAPACITY) return current;
+      return { ...current, crew: nextCrew };
     });
+  }
 
-    const rareHit = Math.random() < planet.rare.chance;
-    const discoveryGain = Math.round((22 + Math.random() * 12) * discoveryMult);
+  function launchExpedition() {
+    if (!draftPlanet || !expeditionDraft || mission) return;
+    const selectedCrew = expeditionDraft.crew;
+    const fuelCost = expeditionFuelCost(draftPlanet, selectedCrew);
+    if (getCrewTotal(selectedCrew) < 1 || resources.fuel < fuelCost) return;
+
+    spend({ fuel: fuelCost });
+    const duration = Math.max(3, draftPlanet.duration * durationMult);
+    setMission({
+      planetId: draftPlanet.id,
+      phase: "travel",
+      crew: selectedCrew,
+      travelTotal: duration,
+      travelRemaining: duration,
+    });
+    setExpeditionDraft(null);
+    addLog(`${draftPlanet.name}: expedition launched with ${getCrewTotal(selectedCrew)} crew.`);
+  }
+
+  function advanceSurvey(current, planet) {
+    const nextProgress = Math.min(100, planet.discovery + getSurveyRate(current.crew, discoveryMult) * (TICK_MS / 1000));
+    const nextDiscovery = getNextDiscovery(planet, nextProgress);
+
+    if (nextDiscovery) {
+      setPlanets((items) =>
+        items.map((item) =>
+          item.id === planet.id
+            ? {
+                ...item,
+                visited: true,
+                discovery: Math.max(item.discovery, nextDiscovery.at),
+              }
+            : item,
+        ),
+      );
+      addLog(`${planet.name}: ${nextDiscovery.title} detected at ${nextDiscovery.at}%.`);
+      return { ...current, phase: "action", actionId: nextDiscovery.id };
+    }
+
+    if (nextProgress >= 100) {
+      setPlanets((items) =>
+        applyPlanetUnlocks(
+          items.map((item) =>
+            item.id === planet.id
+              ? {
+                  ...item,
+                  visited: true,
+                  discovery: 100,
+                }
+              : item,
+          ),
+        ),
+      );
+      addLog(`${planet.name}: survey complete. Colonization profile ready.`);
+      return null;
+    }
+
+    setPlanets((items) =>
+      items.map((item) =>
+        item.id === planet.id
+          ? {
+              ...item,
+              visited: true,
+              discovery: nextProgress,
+            }
+          : item,
+      ),
+    );
+    return current;
+  }
+
+  function resolveDiscovery(planet) {
+    if (!planet || !mission || mission.phase !== "action" || mission.planetId !== planet.id) return;
+    const discovery = getActiveDiscovery(planet, mission);
+    if (!discovery) return;
+
+    const outcome = getDiscoveryOutcome(discovery, mission.crew);
+    if (outcome.failed) {
+      addLog(`${planet.name}: ${discovery.title} forced a retreat. Bring more Security next time.`);
+      setMission(null);
+      return;
+    }
 
     setResources((current) => ({
-      fuel: current.fuel + (gained.fuel || 0),
-      alloy: current.alloy + (gained.alloy || 0),
-      data: current.data + (gained.data || 0),
-      artifacts: current.artifacts + (rareHit ? planet.rare.artifact : 0),
+      fuel: current.fuel + (outcome.reward.fuel || 0),
+      alloy: current.alloy + (outcome.reward.alloy || 0),
+      data: current.data + (outcome.reward.data || 0),
+      artifacts: current.artifacts + (outcome.reward.artifacts || 0),
     }));
 
     setPlanets((current) => {
       const updated = current.map((item) => {
-        if (item.id !== planetId) return item;
-        const discovery = Math.min(100, item.discovery + discoveryGain);
-        return { ...item, discovery, status: "known" };
+        if (item.id !== planet.id) return item;
+        return {
+          ...item,
+          visited: true,
+          discovery: Math.max(item.discovery, discovery.at),
+          foundDiscoveries: [...new Set([...(item.foundDiscoveries || []), discovery.id])],
+          generatorsFound: discovery.generator ? [...(item.generatorsFound || []), { ...discovery.generator, quality: outcome.generatorQuality }] : item.generatorsFound || [],
+        };
       });
-      const discoveredCount = updated.filter((item) => item.discovery >= 100).length;
-      if (discoveredCount >= 3) {
-        return updated.map((item) => (item.id === "basalt" || item.id === "iris" ? { ...item, status: "known" } : item));
-      }
-      if (discoveredCount >= 2) {
-        return updated.map((item) => (item.id === "basalt" ? { ...item, status: "known" } : item));
-      }
-      return updated;
+      return discovery.at >= 100 ? applyPlanetUnlocks(updated) : updated;
     });
 
-    const lootText = Object.entries(gained)
+    const lootText = Object.entries(outcome.reward)
       .filter(([, value]) => value > 0)
       .map(([key, value]) => `+${value} ${label(key)}`)
       .join(", ");
-    addLog(`${planet.name}: ${lootText}. Discovery +${discoveryGain}%.${rareHit ? ` Rare find: ${planet.rare.name}.` : ""}`);
+    addLog(`${planet.name}: ${discovery.title} secured${lootText ? ` (${lootText})` : ""}.`);
+
+    if (discovery.at >= 100) {
+      addLog(`${planet.name}: survey complete. Colonization profile ready.`);
+      setMission(null);
+      return;
+    }
+
+    setMission((current) => (current ? { ...current, phase: "survey", actionId: null } : null));
+  }
+
+  function getDiscoveryOutcome(discovery, selectedCrew) {
+    const bonus = getCrewBonus(selectedCrew);
+    if (discovery.category === "hazard" && bonus.securityScore < discovery.security) {
+      return { failed: true, reward: {} };
+    }
+
+    const reward = {};
+    Object.entries(discovery.reward || {}).forEach(([key, value]) => {
+      let multiplier = 1;
+      if (key === "alloy" || key === "fuel") multiplier *= bonus.cacheMult;
+      if (key === "data") multiplier *= bonus.dataMult;
+      if (key === "artifacts") multiplier *= bonus.rareMult;
+      reward[key] = Math.max(1, Math.round(value * multiplier));
+    });
+
+    return {
+      failed: false,
+      reward,
+      generatorQuality: discovery.generator ? Number((discovery.generator.base * bonus.generatorMult).toFixed(2)) : null,
+    };
   }
 
   function buyUpgrade(upgrade) {
@@ -425,27 +953,38 @@ function App() {
             <div className="starfield" />
             <div className="nebula nebulaA" />
             <div className="nebula nebulaB" />
-            {mission && missionPlanet && homePlanet && <ExpeditionRoute from={homePlanet} to={missionPlanet} progress={missionProgress} mapSize={mapSize} />}
-            {planets.map((planet) => (
-              <button
-                key={planet.id}
-                className={`planet ${selectedId === planet.id ? "selected" : ""} ${mission?.planetId === planet.id ? "missionTarget" : ""} ${planet.status === "fog" ? "hidden" : ""} ${planet.status === "home" ? "home" : ""}`}
-                style={{ left: `${planet.x}%`, top: `${planet.y}%`, "--planet": planet.color, "--accent": planet.accent, "--size": `${planet.size}px` }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  selectPlanet(planet);
-                }}
-                onPointerDown={(event) => event.stopPropagation()}
-                aria-label={planet.name}
-              >
-                <span className="planetGlow" />
-                <span className="planetBody">
-                  <span />
-                </span>
-                {planet.colony && <span className="colonyRing" />}
-                <small>{planet.status === "fog" ? "Unknown" : planet.name}</small>
-              </button>
-            ))}
+            {mission?.phase === "travel" && missionPlanet && homePlanet && <ExpeditionRoute from={homePlanet} to={missionPlanet} progress={missionProgress} mapSize={mapSize} />}
+            {planets.map((planet) => {
+              const state = getPlanetState(planet, mission);
+              const showProgress = state === "surveying" || state === "actionRequired" || state === "discovered";
+              return (
+                <button
+                  key={planet.id}
+                  className={`planet ${state} ${selectedId === planet.id ? "selected" : ""} ${mission?.planetId === planet.id ? "missionTarget" : ""}`}
+                  style={{ left: `${planet.x}%`, top: `${planet.y}%`, "--planet": planet.color, "--accent": planet.accent, "--size": `${planet.size}px` }}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    selectPlanet(planet);
+                  }}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  aria-label={planet.name}
+                >
+                  <span className="planetGlow" />
+                  <span className="planetBody">
+                    <span />
+                  </span>
+                  {state === "newPlanet" && <b className="planetBadge">New</b>}
+                  {state === "actionRequired" && <b className="planetBadge alert">!</b>}
+                  {planet.colony && <span className="colonyRing" />}
+                  {showProgress && (
+                    <span className="planetProgress">
+                      <i style={{ width: `${planet.discovery}%` }} />
+                    </span>
+                  )}
+                  <small>{state === "locked" ? "Unknown" : planet.name}</small>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -463,11 +1002,11 @@ function App() {
         </header>
 
         {mission && (
-          <button className="missionPill" onClick={() => missionPlanet && openInspect(missionPlanet)}>
+          <button className={`missionPill ${mission.phase}`} onClick={() => missionPlanet && openInspect(missionPlanet)}>
             <Satellite size={17} />
-            <span>{missionPlanet?.name}</span>
-            <strong>{Math.ceil(mission.remaining)}s</strong>
-            <i style={{ width: `${100 - (mission.remaining / mission.total) * 100}%` }} />
+            <span>{missionPlanet?.name} · {missionPhaseLabel(mission)}</span>
+            <strong>{missionPhaseValue(mission, missionPlanet)}</strong>
+            <i style={{ width: `${missionPhaseProgress(mission, missionPlanet)}%` }} />
           </button>
         )}
 
@@ -489,12 +1028,12 @@ function App() {
               <span className="miniPlanet" />
               <div>
                 <p>{selected.name}</p>
-                <small>{selected.status === "home" ? "Home Base" : `${Math.floor(selected.discovery)}% discovered`}</small>
+                <small>{planetStateLabel(getPlanetState(selected, mission))}</small>
               </div>
             </div>
             <div className="quickActions">
-              {selected.status !== "home" && (
-                <button className="primaryAction" disabled={!!mission || resources.fuel < selected.cost} onClick={() => sendProbe(selected)}>
+              {selected.status !== "home" && selected.status !== "locked" && (
+                <button className="primaryAction" disabled={!!mission} onClick={() => openExpeditionDraft(selected)}>
                   <Satellite size={18} />
                   Send Expedition
                 </button>
@@ -506,6 +1045,19 @@ function App() {
             </div>
           </div>
         )}
+
+        {draftPlanet && expeditionDraft && (
+          <ExpeditionDraftOverlay
+            planet={draftPlanet}
+            roster={crew}
+            selectedCrew={expeditionDraft.crew}
+            resources={resources}
+            durationMult={durationMult}
+            onAdjust={adjustDraftCrew}
+            onClose={() => setExpeditionDraft(null)}
+            onLaunch={launchExpedition}
+          />
+        )}
       </section>
 
       {inspected && (
@@ -514,6 +1066,7 @@ function App() {
           resources={resources}
           income={income}
           mission={mission}
+          crew={crew}
           ships={ships}
           shipyard={shipyard}
           shipCost={shipCost}
@@ -523,7 +1076,8 @@ function App() {
           durationMult={durationMult}
           canAfford={canAfford}
           onClose={() => setInspectId(null)}
-          onSend={() => sendProbe(inspected)}
+          onSend={() => openExpeditionDraft(inspected)}
+          onResolveDiscovery={() => resolveDiscovery(inspected)}
           onColonize={() => colonize(inspected)}
           onUpgradeOutpost={() => upgradeOutpost(inspected)}
           onBuildShip={buildShip}
@@ -584,6 +1138,7 @@ function InspectView({
   resources,
   income,
   mission,
+  crew,
   ships,
   shipyard,
   shipCost,
@@ -594,6 +1149,7 @@ function InspectView({
   canAfford,
   onClose,
   onSend,
+  onResolveDiscovery,
   onColonize,
   onUpgradeOutpost,
   onBuildShip,
@@ -601,7 +1157,6 @@ function InspectView({
   outpostUpgradeCost,
 }) {
   const isHome = planet.status === "home";
-  const isMissionTarget = mission?.planetId === planet.id;
 
   return (
     <section className="inspectScreen" style={{ "--planet": planet.color, "--accent": planet.accent }}>
@@ -630,6 +1185,7 @@ function InspectView({
           <BaseCommand
             resources={resources}
             income={income}
+            crew={crew}
             ships={ships}
             shipyard={shipyard}
             shipCost={shipCost}
@@ -644,12 +1200,13 @@ function InspectView({
           <PlanetDetails
             planet={planet}
             mission={mission}
-            isMissionTarget={isMissionTarget}
+            crew={crew}
             ships={ships}
             durationMult={durationMult}
             canAfford={canAfford}
             outpostUpgradeCost={outpostUpgradeCost}
             onSend={onSend}
+            onResolveDiscovery={onResolveDiscovery}
             onColonize={onColonize}
             onUpgradeOutpost={onUpgradeOutpost}
           />
@@ -659,13 +1216,56 @@ function InspectView({
   );
 }
 
-function PlanetDetails({ planet, mission, isMissionTarget, ships, durationMult, canAfford, outpostUpgradeCost, onSend, onColonize, onUpgradeOutpost }) {
+function PlanetDetails({ planet, mission, crew, ships, durationMult, canAfford, outpostUpgradeCost, onSend, onResolveDiscovery, onColonize, onUpgradeOutpost }) {
+  const state = getPlanetState(planet, mission);
+  const activeDiscovery = getActiveDiscovery(planet, mission);
+  const foundDiscoveries = getFoundDiscoveries(planet);
+  const unvisited = state === "newPlanet";
+  const locked = state === "locked";
+  const missionCrew = mission?.planetId === planet.id ? mission.crew : null;
+
+  if (locked) {
+    return (
+      <>
+        <div className="emptyInspection">
+          <AlertTriangle size={24} />
+          <strong>Out of scanner range</strong>
+          <p>This body is visible as a silhouette, but current equipment cannot plot a safe route or read the surface.</p>
+        </div>
+      </>
+    );
+  }
+
+  if (unvisited) {
+    return (
+      <>
+        <div className="statRow ghostStats">
+          <StatChip icon={Radar} label="Survey" value="Unknown" />
+          <StatChip icon={Fuel} label="Fuel" value={`${planet.cost}+`} />
+          <StatChip icon={Timer} label="Travel" value={`${Math.ceil(planet.duration * durationMult)}s`} />
+        </div>
+
+        <div className="emptyInspection">
+          <Satellite size={24} />
+          <strong>No surface data</strong>
+          <p>Send a crewed expedition to land, begin automatic survey, and reveal the first discovery breakpoint.</p>
+        </div>
+
+        <button className="bigLaunch" disabled={!!mission} onClick={onSend}>
+          <Satellite size={20} />
+          Send Expedition
+          <ChevronRight size={20} />
+        </button>
+      </>
+    );
+  }
+
   return (
     <>
       <div className="statRow">
-        <StatChip icon={Radar} label="Discovery" value={`${Math.floor(planet.discovery)}%`} />
-        <StatChip icon={Fuel} label="Fuel" value={planet.cost} />
-        <StatChip icon={Timer} label="Time" value={`${Math.ceil(planet.duration * durationMult)}s`} />
+        <StatChip icon={Radar} label="State" value={planetStateLabel(state)} />
+        <StatChip icon={Fuel} label="Fuel" value={`${planet.cost}+`} />
+        <StatChip icon={Timer} label="Travel" value={`${Math.ceil(planet.duration * durationMult)}s`} />
       </div>
 
       <div className="progressBlock">
@@ -678,10 +1278,37 @@ function PlanetDetails({ planet, mission, isMissionTarget, ships, durationMult, 
         </div>
       </div>
 
+      {missionCrew && (
+        <div className="crewSummary">
+          {crewTypes.map((type) => {
+            const Icon = type.icon;
+            return (
+              <span key={type.id}>
+                <Icon size={14} />
+                {missionCrew[type.id] || 0}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
+      {activeDiscovery && <DiscoveryActionCard discovery={activeDiscovery} crew={mission.crew} onResolve={onResolveDiscovery} />}
+
       <div className="infoCard">
-        <strong>Expected Finds</strong>
-        <p>{Object.keys(planet.loot).map(label).join(" / ")}</p>
-        <small>Rare signal: {planet.rare.name}</small>
+        <strong>Survey Log</strong>
+        {foundDiscoveries.length ? (
+          <div className="discoveryList">
+            {foundDiscoveries.map((discovery) => (
+              <span key={discovery.id}>
+                <Check size={14} />
+                {discovery.title}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p>No discoveries resolved yet.</p>
+        )}
+        <small>{planet.profile} / {planet.sizeClass} / {planet.danger} danger</small>
       </div>
 
       {planet.colony ? (
@@ -699,7 +1326,7 @@ function PlanetDetails({ planet, mission, isMissionTarget, ships, durationMult, 
       ) : (
         <div className="infoCard">
           <strong>{planet.outpost.kind}</strong>
-          <p>At 100% discovery, convert one colony vessel into a permanent resource machine.</p>
+          <p>At 100% survey, convert one colony vessel into a permanent resource machine.</p>
           <button className="fullAction secondary" disabled={planet.discovery < 100 || ships < 1 || !canAfford(planet.outpost.cost)} onClick={onColonize}>
             <Bot size={18} />
             Establish Outpost
@@ -708,22 +1335,133 @@ function PlanetDetails({ planet, mission, isMissionTarget, ships, durationMult, 
         </div>
       )}
 
-      <button className="bigLaunch" disabled={!!mission || !canAfford({ fuel: planet.cost })} onClick={onSend}>
+      <button className="bigLaunch" disabled={!!mission} onClick={onSend}>
         <Satellite size={20} />
-        {isMissionTarget ? "Expedition In Progress" : "Send Expedition"}
+        {mission?.planetId === planet.id ? "Expedition Active" : "Send Expedition"}
         <ChevronRight size={20} />
       </button>
     </>
   );
 }
 
-function BaseCommand({ resources, income, ships, shipyard, shipCost, upgrades, purchased, log, canAfford, onBuildShip, onBuyUpgrade }) {
+function DiscoveryActionCard({ discovery, crew, onResolve }) {
+  const bonus = getCrewBonus(crew);
+  const hazardBlocked = discovery.category === "hazard" && bonus.securityScore < discovery.security;
+
+  return (
+    <div className={`discoveryAction ${hazardBlocked ? "danger" : ""}`}>
+      <div>
+        <span>{discovery.category === "hazard" ? "Hazard" : discovery.category === "generator" ? "Generator Site" : "Discovery"}</span>
+        <strong>{discovery.title}</strong>
+        <p>{discovery.detail}</p>
+        {discovery.category === "hazard" && (
+          <small>
+            Security required: {discovery.security}. Assigned: {bonus.securityScore}.
+          </small>
+        )}
+      </div>
+      <button onClick={onResolve}>
+        {hazardBlocked ? <AlertTriangle size={18} /> : <Check size={18} />}
+        {hazardBlocked ? "Attempt Retreat" : "Resolve Discovery"}
+      </button>
+    </div>
+  );
+}
+
+function ExpeditionDraftOverlay({ planet, roster, selectedCrew, resources, durationMult, onAdjust, onClose, onLaunch }) {
+  const totalCrew = getCrewTotal(selectedCrew);
+  const bonus = getCrewBonus(selectedCrew);
+  const fuelCost = expeditionFuelCost(planet, selectedCrew);
+  const canLaunch = totalCrew > 0 && totalCrew <= SHIP_CREW_CAPACITY && resources.fuel >= fuelCost;
+
+  return (
+    <div className="draftBackdrop">
+      <section className="draftSheet" style={{ "--planet": planet.color, "--accent": planet.accent }}>
+        <header>
+          <div>
+            <span>Prepare Expedition</span>
+            <strong>{planet.name}</strong>
+          </div>
+          <button onClick={onClose} aria-label="Close expedition setup">
+            <X size={18} />
+          </button>
+        </header>
+
+        <div className="draftStats">
+          <span>
+            <Fuel size={15} />
+            {fuelCost} Fuel
+          </span>
+          <span>
+            <Timer size={15} />
+            {Math.ceil(planet.duration * durationMult)}s travel
+          </span>
+          <span>
+            <Users size={15} />
+            {totalCrew}/{SHIP_CREW_CAPACITY}
+          </span>
+        </div>
+
+        <div className="crewPicker">
+          {crewTypes.map((type) => {
+            const Icon = type.icon;
+            const value = selectedCrew[type.id] || 0;
+            return (
+              <div className="crewRow" key={type.id}>
+                <Icon size={19} />
+                <div>
+                  <strong>{type.label}</strong>
+                  <small>{type.bonus} · {roster[type.id] || 0} available</small>
+                </div>
+                <button onClick={() => onAdjust(type.id, -1)} disabled={value <= 0} aria-label={`Remove ${type.label}`}>
+                  <Minus size={16} />
+                </button>
+                <b>{value}</b>
+                <button onClick={() => onAdjust(type.id, 1)} disabled={value >= (roster[type.id] || 0) || totalCrew >= SHIP_CREW_CAPACITY} aria-label={`Add ${type.label}`}>
+                  <Plus size={16} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="bonusSummary">
+          <span>Survey x{bonus.surveyMult.toFixed(2)}</span>
+          <span>Generator x{bonus.generatorMult.toFixed(2)}</span>
+          <span>Data x{bonus.dataMult.toFixed(2)}</span>
+          <span>Security {bonus.securityScore}</span>
+        </div>
+
+        <button className="bigLaunch" disabled={!canLaunch} onClick={onLaunch}>
+          <Satellite size={20} />
+          Launch Expedition
+          <ChevronRight size={20} />
+        </button>
+      </section>
+    </div>
+  );
+}
+
+function BaseCommand({ resources, income, crew, ships, shipyard, shipCost, upgrades, purchased, log, canAfford, onBuildShip, onBuyUpgrade }) {
   return (
     <>
       <div className="statRow">
         <StatChip icon={Fuel} label="Fuel/sec" value={`+${format(income.fuel)}`} />
         <StatChip icon={Boxes} label="Alloy/sec" value={`+${format(income.alloy)}`} />
         <StatChip icon={Rocket} label="Vessels" value={ships} />
+      </div>
+
+      <div className="crewRoster">
+        {crewTypes.map((type) => {
+          const Icon = type.icon;
+          return (
+            <span key={type.id}>
+              <Icon size={16} />
+              <strong>{crew[type.id] || 0}</strong>
+              {type.label}
+            </span>
+          );
+        })}
       </div>
 
       <div className="infoCard">
@@ -803,6 +1541,26 @@ function ResourceView({ resources, income, ships, shipyard, onClose }) {
       </div>
     </section>
   );
+}
+
+function missionPhaseLabel(mission) {
+  if (mission.phase === "travel") return "en route";
+  if (mission.phase === "survey") return "surveying";
+  if (mission.phase === "action") return "action required";
+  return "active";
+}
+
+function missionPhaseValue(mission, planet) {
+  if (mission.phase === "travel") return `${Math.ceil(mission.travelRemaining)}s`;
+  if (mission.phase === "survey") return `${Math.floor(planet?.discovery || 0)}%`;
+  if (mission.phase === "action") return "Resolve";
+  return "";
+}
+
+function missionPhaseProgress(mission, planet) {
+  if (mission.phase === "travel") return Math.round(100 - (mission.travelRemaining / mission.travelTotal) * 100);
+  if (mission.phase === "survey" || mission.phase === "action") return Math.floor(planet?.discovery || 0);
+  return 0;
 }
 
 function ResourceMini({ icon: Icon, value }) {

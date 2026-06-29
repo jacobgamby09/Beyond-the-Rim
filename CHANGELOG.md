@@ -11,6 +11,7 @@ All notable changes to Beyond the Rim will be documented in this file.
 - Expanded `GDD.md` with the planned crew, resource, upgrade, procedural discovery, and talent tree direction.
 - Added `PLANET_CATALOG.md` with initial planet archetypes and generation rules.
 - Renamed visual reference assets into stable kebab-case names and documented the planet reference packs.
+- Implemented the first expedition survey loop with crew selection, travel, automatic surveying, discovery breakpoints, and action-required map states.
 
 ## [2026-06-29]
 

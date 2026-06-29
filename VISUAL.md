@@ -16,7 +16,7 @@ The first screen should always read as a galaxy scene. Avoid making the main vie
 
 ## Reference Notes
 
-Use `design eksempler/Planet inpection.jpg` for planet inspection composition:
+Use `Visuals/Planet inpection.jpg` for planet inspection composition:
 
 - full-screen planet scene
 - large centered planet
@@ -24,7 +24,7 @@ Use `design eksempler/Planet inpection.jpg` for planet inspection composition:
 - text directly on colored space background
 - no large white content slab
 
-Use `design eksempler/Generel visual vibes.jpg` and `Generel visual vibes 2.jpg` for general tone:
+Use `Visuals/Generel visual vibes.jpg` and `Visuals/Generel visual vibes 2.jpg` for general tone:
 
 - saturated planets
 - clean mobile-card proportions
@@ -32,7 +32,9 @@ Use `design eksempler/Generel visual vibes.jpg` and `Generel visual vibes 2.jpg`
 - soft glow and starfield
 - rounded but not overly bubbly UI
 
-Use `design eksempler/spaceships*.png` for ship language:
+Use `Visuals/Planets.png` as extra reference for planet shape language, surface markings, color variation, and readable small-scale silhouettes.
+
+Use `Visuals/spaceships*.png` for ship language:
 
 - clear top-down silhouettes
 - colorful hulls

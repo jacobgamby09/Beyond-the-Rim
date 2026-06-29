@@ -18,5 +18,6 @@ npm run build
 ## Project Docs
 
 - `GDD.md` captures the current game design direction.
+- `PLANET_CATALOG.md` defines early planet generation archetypes.
 - `VISUAL.md` captures the visual direction and UI rules.
 - `CHANGELOG.md` tracks notable updates.

@@ -12,6 +12,10 @@ Core identity:
 
 > Production builds ships. Ships discover planets. Planets become machines. Machines help you push farther toward the galactic core.
 
+Updated loop direction:
+
+> Discover a planet. Prepare an expedition crew. Travel to the planet. Survey automatically. Resolve discoveries. Decide whether the planet is worth colonizing.
+
 ## Current Design Pillars
 
 - **Exploration first**: the main screen is the galaxy map, not a dashboard.
@@ -83,6 +87,16 @@ For the home base, the action is:
 
 Planet details live inside the full-screen inspection view, not on the galaxy map.
 
+Planned interaction update:
+
+- A discovered but unvisited planet should have a sparse inspection UI.
+- The primary available action is **Send Expedition**.
+- Starting an expedition opens a crew assignment overlay.
+- The player adds/removes crew with simple +/- controls.
+- The overlay summarizes bonuses dynamically before launch.
+- Once the ship arrives, surveying begins automatically.
+- No extra "start expedition" click after arrival.
+
 ## Planet Inspection View
 
 Inspection is a full-screen planet scene inspired by the visual references.
@@ -105,6 +119,14 @@ Rules:
 - planet must be fully visible before info content begins
 - text and cards should blend with the scene
 - important actions remain obvious
+
+Planned state-specific inspection behavior:
+
+- **Unvisited**: mostly empty UI, with unknown survey data and a single launch action.
+- **En Route**: travel status and estimated arrival.
+- **Surveying**: survey progress, crew assignment summary, and upcoming unknown breakpoints.
+- **Action Required**: highlighted discovery requiring player resolution.
+- **Surveyed**: full known profile, found resource caches, generator sites, and colonization options.
 
 ## Probe
 
@@ -139,6 +161,17 @@ The key choice:
 
 > Use a vessel to keep exploring, or convert it into a resource-generating outpost.
 
+Planned ship progression:
+
+- ship speed
+- fuel efficiency
+- range
+- crew capacity per ship
+- number of simultaneously active ships
+- ship module quality
+
+Ship upgrades should primarily use **Alloy** and **Data**, with rare/global upgrades sometimes requiring **Artifacts**.
+
 ## Expeditions
 
 Current expedition loop:
@@ -159,6 +192,59 @@ Current expedition tell:
 
 The previous small spaceship sprite was removed because it did not match the desired visual quality.
 
+Planned expedition loop:
+
+1. inspect an unvisited/available planet
+2. choose **Send Expedition**
+3. assign crew in the expedition overlay
+4. spend Fuel and launch
+5. ship travels to the planet
+6. survey starts automatically on arrival
+7. survey progress reveals procedural discovery breakpoints
+8. player resolves findings when required
+9. planet becomes eligible for colonization once sufficiently surveyed
+
+The goal is fewer repetitive clicks and more meaningful decisions.
+
+## Crew
+
+Crew should be a major progression layer over time.
+
+Current design direction:
+
+- Crew is not directly purchased like a normal resource.
+- Crew comes through timed recruitment shipments/opportunities.
+- When recruitment is ready, the player chooses between candidates.
+- Resources improve the recruitment system rather than buying people directly.
+- Crew assigned to expeditions is unavailable until the expedition resolves.
+- Early game should be forgiving: failed danger checks should injure or delay crew before causing permanent loss.
+
+Planned crew types:
+
+- **Scouts**: increase survey speed and exploration consistency.
+- **Engineers**: improve generator discovery odds and generator quality/output.
+- **Scientists**: improve Data, anomaly, insight, and rare discovery odds.
+- **Security**: handle monsters/hazards and reduce expedition failure risk.
+
+Recruitment upgrades may improve:
+
+- recruitment interval
+- number of candidate choices
+- number of recruits accepted per shipment
+- crew capacity
+- chance for specific crew types
+- recruit quality
+- injury recovery speed
+
+Crew upgrade loot:
+
+- **Scout Badges** or similar: improve Scouts.
+- **Engineering Manuals** or similar: improve Engineers.
+- **Science Archives** or similar: improve Scientists.
+- **Tactical Gear** or similar: improve Security.
+
+Exact naming is not final. The important rule is that crew progression comes from expedition loot and infrastructure, not direct purchase.
+
 ## Resources
 
 Current resources:
@@ -169,6 +255,27 @@ Current resources:
 - **Artifacts**: rare progression pieces from unusual finds.
 
 The early economy should remain simple. More specific resources can be introduced later only when they serve a clear progression purpose.
+
+Resource roles:
+
+- **Fuel** is the exploration constraint. It pays for travel and should remain meaningful. Longer trips should require saving or better efficiency.
+- **Alloy** is the construction resource. It builds/upgrades ships, outposts, and physical infrastructure.
+- **Data** is the insight/research resource. It improves scanning, survey systems, navigation, and technical upgrades.
+- **Artifacts** are rare rule-changing resources. They should unlock or improve broad, game-lasting effects.
+- **Crew loot** improves specific crew types and gives expedition discoveries another long-term reward category.
+
+Current recommended early resource set:
+
+- Fuel
+- Alloy
+- Data
+- Artifacts
+- Scout upgrade loot
+- Engineer upgrade loot
+- Scientist upgrade loot
+- Security upgrade loot
+
+Avoid giving every system its own core currency. Use a small core economy with specialized loot for crew progression.
 
 ## Planet Lifecycle
 
@@ -186,6 +293,18 @@ Design intent:
 - planets should have finite discovery value
 - important one-time discoveries should eventually run out
 - colonized planets become long-term passive resource generators
+
+Planned map states:
+
+- **Greyed/Out of Range**: known to exist, but current equipment cannot inspect or travel there.
+- **Discovered/New**: visible and available, but never visited; should show a `New` marker.
+- **En Route**: expedition is traveling there.
+- **Surveying**: expedition has landed and is automatically surveying.
+- **Action Required**: a discovery breakpoint has produced something requiring player attention.
+- **Surveyed**: planet has no unknown survey breakpoints remaining.
+- **Colonized**: planet has an active outpost/generator economy.
+
+Surveying should show progress on the galaxy map, likely as a small progress bar under the planet marker.
 
 ## Outposts
 
@@ -207,6 +326,12 @@ Future direction:
 - avoid huge talent trees per planet
 - make planets feel like small machines with identity
 
+Generator discoveries:
+
+- Some discoveries are **one-time caches**, which award resources immediately.
+- Some discoveries are **generator sites**, which only become active after colonization.
+- Generator quality and type should be influenced by planet type, planet size/richness, and crew composition.
+
 ## Upgrades
 
 Current base upgrades:
@@ -221,6 +346,76 @@ Upgrade philosophy:
 - upgrades should feel meaningful
 - prefer rule changes and noticeable multipliers over tiny invisible bonuses
 - unlocks should create new decisions
+
+Planned upgrade categories in a single large talent tree:
+
+- **Navigation**: speed, range, fuel efficiency, simultaneous ships.
+- **Surveying**: survey speed, breakpoint insight, scanner accuracy.
+- **Colonization**: outpost cost, generator output, planet development.
+- **Crew**: recruitment, capacity, training, injury recovery.
+- **Ancient Tech**: artifact-powered global modifiers and special unlocks.
+
+The current preference is one large branching talent tree rather than several separate trees.
+
+Resource usage by upgrade family:
+
+- Ship upgrades: Alloy + Data.
+- Scanner/survey upgrades: Data + Alloy.
+- Crew upgrades: crew-specific loot + Data.
+- Outpost upgrades: Alloy + known generator sites.
+- Artifact upgrades: Artifacts, often with Data or other support costs.
+
+Artifacts should feel powerful and rare. Example artifact effects:
+
+- +10% ship speed
+- +10% generator output
+- +5% rare discovery chance
+- +1 recruitment candidate
+- -5% fuel cost
+- unlock special talent tree nodes
+
+## Procedural Planet Discoveries
+
+Planets should be partially procedural. Their type and size define the shape of what can be found, but exact discoveries should be rolled from weighted tables.
+
+Important rules:
+
+- Planet type gives identity and biases.
+- Planet size influences number of discovery breakpoints.
+- Planet richness influences reward quality.
+- Planet danger influences monster/hazard frequency and reward upside.
+- Crew composition modifies discovery odds and outcomes.
+- Scanner upgrades gradually reveal more information before launch.
+
+Discovery categories:
+
+- low one-time resource cache
+- medium one-time resource cache
+- high one-time resource cache
+- resource generator site
+- monster/hazard
+- rare loot
+- crew upgrade loot
+- route clue or insight
+
+Example baseline discovery table:
+
+- Low one-time resource: 30%
+- Medium one-time resource: 25%
+- High one-time resource: 5%
+- Resource generator: 15%
+- Monster/hazard: 15%
+- Rare loot: 10%
+
+This table should be modified by planet type, size, richness, danger, crew, and upgrades.
+
+Monster/hazard MVP:
+
+- A monster/hazard requires a Security threshold.
+- If Security is too low, the expedition can fail, retreat, lose loot, pause survey, or injure crew.
+- Early game should prefer injury/delay over permanent crew death.
+
+See `PLANET_CATALOG.md` for the current planet generation catalog.
 
 ## Active Abilities
 
@@ -257,6 +452,7 @@ Implemented:
 - colony vessels
 - outpost creation and upgrades
 - visual direction document
+- planet catalog document
 - README
 - changelog
 
@@ -269,6 +465,10 @@ Implemented:
 - What is the first forward colony/prestige milestone?
 - Should combat exist, or should hazards remain abstract?
 - What is the right balance between idle waiting and active decisions?
+- What is the first version of recruitment timing and candidate choice?
+- How many crew should the first ship carry?
+- Which scanner upgrades reveal exact odds vs broad categories?
+- How much should crew modify discovery odds before it becomes mandatory optimization?
 
 ## Development Rules
 

@@ -63,6 +63,17 @@ Current reference groups:
 - `Visuals/spaceship-pack-colorful.png`: colorful ship identities for player-built vessels.
 - `Visuals/spaceship-upgrades-reference.jpg`: hangar and ship upgrade screen inspiration.
 
+Current in-game planet visual mapping:
+
+- Home/base planets use `galaxy-ui-reference.jpg` as the living-world reference: blue atmosphere, green land shapes, cloud bands, and soft cyan glow.
+- Barren/Dust planets use `planet-pack-bright-grid.png` and `planet-pack-neon-grid.png`: warm orange bodies, visible craters, dusty horizontal bands, and readable small-scale silhouettes.
+- Frozen planets use `planet-pack-elemental-orbs.png`: bright cyan/blue surfaces, ice cracks, white frost highlights, and cold glow.
+- Signal/anomaly planets use `planet-pack-anomaly-set.png`: magenta/purple energy, orbit lines, pulsing cores, and small spark details.
+- Volcanic planets use `planet-pack-elemental-orbs.png`: red/orange bodies, magma seams, hot cores, and pulsing lava marks.
+- Ruin/artificial planets use `planet-pack-orbital-machines.png` plus `planet-pack-anomaly-set.png`: darker bodies, machine-like grid marks, orbital rings, and gold/cyan relic lights.
+
+Even greyed/out-of-range planets should preserve a muted version of their archetype identity instead of becoming generic grey circles.
+
 ## Palette
 
 Base space colors:

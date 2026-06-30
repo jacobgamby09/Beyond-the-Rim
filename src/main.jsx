@@ -970,9 +970,7 @@ function App() {
                   aria-label={planet.name}
                 >
                   <span className="planetGlow" />
-                  <span className="planetBody">
-                    <span />
-                  </span>
+                  <PlanetVisual planet={planet} />
                   {state === "newPlanet" && <b className="planetBadge">New</b>}
                   {state === "actionRequired" && <b className="planetBadge alert">!</b>}
                   {planet.colony && <span className="colonyRing" />}
@@ -1174,10 +1172,7 @@ function InspectView({
       <section className="planetHero">
         <p>{planet.traits.join(" / ")}</p>
         <h1>{planet.name}</h1>
-        <div className={`heroPlanet ${planet.type}`}>
-          <span />
-          <i />
-        </div>
+        <PlanetVisual planet={planet} variant="hero" />
       </section>
 
       <section className="inspectPanel">
@@ -1543,6 +1538,26 @@ function ResourceView({ resources, income, ships, shipyard, onClose }) {
   );
 }
 
+function PlanetVisual({ planet, variant = "map" }) {
+  const Component = variant === "hero" ? "div" : "span";
+  return (
+    <Component className={`${variant === "hero" ? "heroPlanet" : "planetBody"} planetVisual ${planetVisualClass(planet)}`} aria-hidden="true">
+      <span className="planetAura" />
+      <span className="planetBand bandA" />
+      <span className="planetBand bandB" />
+      <span className="planetBand bandC" />
+      <span className="planetFeature featureA" />
+      <span className="planetFeature featureB" />
+      <span className="planetFeature featureC" />
+      <span className="planetOrbit orbitA" />
+      <span className="planetOrbit orbitB" />
+      <span className="planetSpark sparkA" />
+      <span className="planetSpark sparkB" />
+      <span className="planetShade" />
+    </Component>
+  );
+}
+
 function missionPhaseLabel(mission) {
   if (mission.phase === "travel") return "en route";
   if (mission.phase === "survey") return "surveying";
@@ -1561,6 +1576,19 @@ function missionPhaseProgress(mission, planet) {
   if (mission.phase === "travel") return Math.round(100 - (mission.travelRemaining / mission.travelTotal) * 100);
   if (mission.phase === "survey" || mission.phase === "action") return Math.floor(planet?.discovery || 0);
   return 0;
+}
+
+function planetVisualClass(planet) {
+  if (planet.status === "home") return "visualHome";
+  return (
+    {
+      barren: "visualBarren",
+      frozen: "visualFrozen",
+      signal: "visualSignal",
+      volcanic: "visualVolcanic",
+      ruin: "visualRuin",
+    }[planet.archetype] || "visualBarren"
+  );
 }
 
 function ResourceMini({ icon: Icon, value }) {

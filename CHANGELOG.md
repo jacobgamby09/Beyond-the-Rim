@@ -12,6 +12,7 @@ All notable changes to Beyond the Rim will be documented in this file.
 - Added `PLANET_CATALOG.md` with initial planet archetypes and generation rules.
 - Renamed visual reference assets into stable kebab-case names and documented the planet reference packs.
 - Implemented the first expedition survey loop with crew selection, travel, automatic surveying, discovery breakpoints, and action-required map states.
+- Reworked in-game planet rendering with layered archetype visuals inspired by the planet reference packs.
 
 ## [2026-06-29]
 

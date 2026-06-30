@@ -175,7 +175,7 @@ const rawInitialPlanets = [
     y: 52,
     color: "#6dd7ff",
     accent: "#33b7ff",
-    size: 78,
+    size: 96,
     discovery: 100,
     description: "Your first foothold in the outer rim.",
     traits: ["Homeworld", "Refinery Core"],
@@ -194,7 +194,7 @@ const rawInitialPlanets = [
     y: 31,
     color: "#f0a35c",
     accent: "#ff8f3d",
-    size: 46,
+    size: 62,
     discovery: 0,
     cost: 10,
     duration: 8,
@@ -217,7 +217,7 @@ const rawInitialPlanets = [
     y: 36,
     color: "#83f1ff",
     accent: "#38d7ff",
-    size: 52,
+    size: 68,
     discovery: 0,
     cost: 14,
     duration: 11,
@@ -240,7 +240,7 @@ const rawInitialPlanets = [
     y: 75,
     color: "#ba7cff",
     accent: "#ff4fab",
-    size: 40,
+    size: 58,
     discovery: 0,
     cost: 18,
     duration: 14,
@@ -263,7 +263,7 @@ const rawInitialPlanets = [
     y: 63,
     color: "#ff6e56",
     accent: "#ff475d",
-    size: 50,
+    size: 66,
     discovery: 0,
     cost: 26,
     duration: 18,
@@ -286,7 +286,7 @@ const rawInitialPlanets = [
     y: 66,
     color: "#49e39a",
     accent: "#00d7b5",
-    size: 44,
+    size: 64,
     discovery: 0,
     cost: 34,
     duration: 24,
@@ -1542,18 +1542,23 @@ function PlanetVisual({ planet, variant = "map" }) {
   const Component = variant === "hero" ? "div" : "span";
   return (
     <Component className={`${variant === "hero" ? "heroPlanet" : "planetBody"} planetVisual ${planetVisualClass(planet)}`} aria-hidden="true">
-      <span className="planetAura" />
-      <span className="planetBand bandA" />
-      <span className="planetBand bandB" />
-      <span className="planetBand bandC" />
-      <span className="planetFeature featureA" />
-      <span className="planetFeature featureB" />
-      <span className="planetFeature featureC" />
-      <span className="planetOrbit orbitA" />
-      <span className="planetOrbit orbitB" />
-      <span className="planetSpark sparkA" />
-      <span className="planetSpark sparkB" />
-      <span className="planetShade" />
+      <span className="outerGlow" />
+      <span className="outerRing ringA" />
+      <span className="outerRing ringB" />
+      <span className="outerCloud cloudA" />
+      <span className="outerCloud cloudB" />
+      <span className="planetSurface">
+        <span className="planetAura" />
+        <span className="planetBand bandA" />
+        <span className="planetBand bandB" />
+        <span className="planetBand bandC" />
+        <span className="planetFeature featureA" />
+        <span className="planetFeature featureB" />
+        <span className="planetFeature featureC" />
+        <span className="planetSpark sparkA" />
+        <span className="planetSpark sparkB" />
+        <span className="planetShade" />
+      </span>
     </Component>
   );
 }

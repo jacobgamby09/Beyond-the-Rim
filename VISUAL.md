@@ -74,6 +74,13 @@ Current in-game planet visual mapping:
 
 Even greyed/out-of-range planets should preserve a muted version of their archetype identity instead of becoming generic grey circles.
 
+Planet rendering rule:
+
+- Treat each planet as a small stacked illustration: outer glow, optional ring/cloud layer, clipped surface, craters/bands/features, highlights, and shadow.
+- Prefer high saturation, strong silhouettes, and readable contrast over subtle realism.
+- Planet archetypes should be identifiable at map size before the player reads the label.
+- Inspection hero planets should exaggerate rings, anomaly effects, clouds, and glow more than map planets.
+
 ## Palette
 
 Base space colors:

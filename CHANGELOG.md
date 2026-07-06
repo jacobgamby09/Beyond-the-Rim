@@ -14,7 +14,8 @@ All notable changes to Beyond the Rim will be documented in this file.
 - Implemented the first expedition survey loop with crew selection, travel, automatic surveying, discovery breakpoints, and action-required map states.
 - Reworked in-game planet rendering with layered archetype visuals inspired by the planet reference packs.
 - Sharpened planet visuals with larger map silhouettes, external rings/cloud layers, stronger highlights, and higher-contrast surface details.
-- Improved survey clarity with reward preview cards, crew impact text, breakpoint timelines, findings history, and claim feedback.
+- Improved survey clarity with reward preview cards, crew impact text, findings history, and claim feedback.
+- Changed the inspection **Send Expedition** action to return to the galaxy map and open crew selection.
 
 ## [2026-06-29]
 

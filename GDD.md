@@ -208,10 +208,10 @@ The goal is fewer repetitive clicks and more meaningful decisions.
 
 Current survey presentation:
 
-- action-required discoveries appear as reward cards before the timeline
+- action-required discoveries appear as prominent reward cards near the survey progress
 - reward cards show concrete loot/generator output before claiming
 - crew impact explains why assigned crew mattered
-- breakpoint timeline shows resolved, active, and unknown future discoveries
+- survey progress stays broad and unscripted; exact future breakpoints are not shown
 - findings history stores secured discoveries and their rewards
 - claim feedback appears as a short reward toast
 
@@ -460,7 +460,7 @@ Implemented:
 - map state badges and survey progress bars
 - procedural discovery breakpoints for generated planets
 - first crew roster and crew bonus model
-- reward preview cards, crew impact text, and breakpoint timeline
+- reward preview cards and crew impact text
 - findings history with claimed reward chips
 - loot/discovery rewards
 - base upgrades

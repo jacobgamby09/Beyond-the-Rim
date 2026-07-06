@@ -577,22 +577,6 @@ function getFoundDiscoveries(planet) {
     .map((discovery) => ({ ...discovery, result: planet.discoveryResults?.[discovery.id] }));
 }
 
-function getDiscoveryProgressItems(planet, activeDiscovery) {
-  const found = new Set(planet.foundDiscoveries || []);
-  return (planet.survey?.discoveries || []).map((discovery) => {
-    const isActive = activeDiscovery?.id === discovery.id;
-    const isResolved = found.has(discovery.id);
-    const isReached = planet.discovery >= discovery.at;
-    return {
-      ...discovery,
-      isActive,
-      isResolved,
-      isReached,
-      result: planet.discoveryResults?.[discovery.id],
-    };
-  });
-}
-
 function getCrewImpactText(discovery, selectedCrew, bonus = getCrewBonus(selectedCrew)) {
   if (!selectedCrew) return "Crew bonuses will apply when this site is secured.";
   if (discovery.category === "generator") {
@@ -1180,7 +1164,10 @@ function App() {
           durationMult={durationMult}
           canAfford={canAfford}
           onClose={() => setInspectId(null)}
-          onSend={() => openExpeditionDraft(inspected)}
+          onSend={() => {
+            setInspectId(null);
+            openExpeditionDraft(inspected);
+          }}
           onResolveDiscovery={() => resolveDiscovery(inspected)}
           onColonize={() => colonize(inspected)}
           onUpgradeOutpost={() => upgradeOutpost(inspected)}
@@ -1323,7 +1310,6 @@ function PlanetDetails({ planet, mission, crew, ships, durationMult, canAfford, 
   const state = getPlanetState(planet, mission);
   const activeDiscovery = getActiveDiscovery(planet, mission);
   const foundDiscoveries = getFoundDiscoveries(planet);
-  const timelineItems = getDiscoveryProgressItems(planet, activeDiscovery);
   const unvisited = state === "newPlanet";
   const locked = state === "locked";
   const missionCrew = mission?.planetId === planet.id ? mission.crew : null;
@@ -1352,7 +1338,7 @@ function PlanetDetails({ planet, mission, crew, ships, durationMult, canAfford, 
         <div className="emptyInspection">
           <Satellite size={24} />
           <strong>No surface data</strong>
-          <p>Send a crewed expedition to land, begin automatic survey, and reveal the first discovery breakpoint.</p>
+          <p>Send a crewed expedition to land, begin automatic survey, and uncover the first surface signal.</p>
         </div>
 
         <button className="bigLaunch" disabled={!!mission} onClick={onSend}>
@@ -1382,7 +1368,6 @@ function PlanetDetails({ planet, mission, crew, ships, durationMult, canAfford, 
         <div className="bar">
           <span style={{ width: `${planet.discovery}%` }} />
         </div>
-        <SurveyTimeline items={timelineItems} progress={planet.discovery} />
       </div>
 
       {missionCrew && (
@@ -1486,28 +1471,6 @@ function DiscoveryActionCard({ discovery, crew, onResolve }) {
         {hazardBlocked ? <AlertTriangle size={18} /> : <Check size={18} />}
         {discoveryActionLabel(discovery, hazardBlocked)}
       </button>
-    </div>
-  );
-}
-
-function SurveyTimeline({ items, progress }) {
-  if (!items.length) return null;
-  return (
-    <div className="surveyTimeline" aria-label="Survey discovery timeline">
-      {items.map((item) => {
-        const tone = discoveryTone(item.category);
-        const labelText = item.isResolved || item.isActive ? item.title : item.isReached ? "Signal found" : "???";
-        return (
-          <div className={`timelineMarker ${tone} ${item.isResolved ? "resolved" : ""} ${item.isActive ? "active" : ""} ${item.isReached ? "reached" : ""}`} style={{ left: `${item.at}%` }} key={item.id}>
-            <i />
-            <span>
-              <strong>{item.at}%</strong>
-              <small>{labelText}</small>
-            </span>
-          </div>
-        );
-      })}
-      <em style={{ left: `${Math.min(100, Math.max(0, progress))}%` }} />
     </div>
   );
 }

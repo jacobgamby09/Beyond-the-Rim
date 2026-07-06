@@ -201,10 +201,19 @@ Current expedition loop:
 5. ship travels to the planet
 6. survey starts automatically on arrival
 7. survey progress reveals procedural discovery breakpoints
-8. player resolves findings when required
+8. player sees reward preview, crew impact, and resolves findings when required
 9. planet becomes eligible for colonization once sufficiently surveyed
 
 The goal is fewer repetitive clicks and more meaningful decisions.
+
+Current survey presentation:
+
+- action-required discoveries appear as reward cards before the timeline
+- reward cards show concrete loot/generator output before claiming
+- crew impact explains why assigned crew mattered
+- breakpoint timeline shows resolved, active, and unknown future discoveries
+- findings history stores secured discoveries and their rewards
+- claim feedback appears as a short reward toast
 
 ## Crew
 
@@ -451,6 +460,8 @@ Implemented:
 - map state badges and survey progress bars
 - procedural discovery breakpoints for generated planets
 - first crew roster and crew bonus model
+- reward preview cards, crew impact text, and breakpoint timeline
+- findings history with claimed reward chips
 - loot/discovery rewards
 - base upgrades
 - shipyard unlock

@@ -26,6 +26,9 @@ import {
   X,
   Zap,
 } from "lucide-react";
+import dustMoonSprite from "./assets/planets/dust-moon.png";
+import frozenRockSprite from "./assets/planets/frozen-rock.png";
+import signalShardSprite from "./assets/planets/signal-shard.png";
 import "./styles.css";
 
 const TICK_MS = 250;
@@ -194,6 +197,7 @@ const rawInitialPlanets = [
     y: 31,
     color: "#f0a35c",
     accent: "#ff8f3d",
+    sprite: dustMoonSprite,
     size: 62,
     discovery: 0,
     cost: 10,
@@ -217,6 +221,7 @@ const rawInitialPlanets = [
     y: 36,
     color: "#83f1ff",
     accent: "#38d7ff",
+    sprite: frozenRockSprite,
     size: 68,
     discovery: 0,
     cost: 14,
@@ -240,6 +245,7 @@ const rawInitialPlanets = [
     y: 75,
     color: "#ba7cff",
     accent: "#ff4fab",
+    sprite: signalShardSprite,
     size: 58,
     discovery: 0,
     cost: 18,
@@ -345,6 +351,7 @@ function createPlanet(planet) {
     profile: archetype.label,
     visited: false,
     foundDiscoveries: [],
+    discoveryResults: {},
     generatorsFound: [],
     survey: {
       sizeClass: planet.sizeClass,
@@ -565,7 +572,101 @@ function getActiveDiscovery(planet, mission) {
 
 function getFoundDiscoveries(planet) {
   const found = new Set(planet.foundDiscoveries || []);
-  return planet.survey?.discoveries.filter((discovery) => found.has(discovery.id)) || [];
+  return (planet.survey?.discoveries || [])
+    .filter((discovery) => found.has(discovery.id))
+    .map((discovery) => ({ ...discovery, result: planet.discoveryResults?.[discovery.id] }));
+}
+
+function getDiscoveryProgressItems(planet, activeDiscovery) {
+  const found = new Set(planet.foundDiscoveries || []);
+  return (planet.survey?.discoveries || []).map((discovery) => {
+    const isActive = activeDiscovery?.id === discovery.id;
+    const isResolved = found.has(discovery.id);
+    const isReached = planet.discovery >= discovery.at;
+    return {
+      ...discovery,
+      isActive,
+      isResolved,
+      isReached,
+      result: planet.discoveryResults?.[discovery.id],
+    };
+  });
+}
+
+function getCrewImpactText(discovery, selectedCrew, bonus = getCrewBonus(selectedCrew)) {
+  if (!selectedCrew) return "Crew bonuses will apply when this site is secured.";
+  if (discovery.category === "generator") {
+    const engineers = selectedCrew.engineers || 0;
+    return engineers ? `Engineers improve generator quality x${bonus.generatorMult.toFixed(2)}.` : "No Engineers assigned; generator quality stays baseline.";
+  }
+  if (discovery.category === "hazard") {
+    const security = selectedCrew.security || 0;
+    return security >= (discovery.security || 0) ? `Security ${security}/${discovery.security} contains the hazard.` : `Security ${security}/${discovery.security} is too low.`;
+  }
+  if (discovery.category === "rare") {
+    const scientists = selectedCrew.scientists || 0;
+    return scientists ? `Scientists amplify rare/data recovery x${bonus.rareMult.toFixed(2)}.` : "No Scientists assigned; rare recovery stays baseline.";
+  }
+  const scouts = selectedCrew.scouts || 0;
+  const engineers = selectedCrew.engineers || 0;
+  if (scouts || engineers) return `Scouts/Engineers improve cache recovery x${bonus.cacheMult.toFixed(2)}.`;
+  return "No cache specialists assigned; reward stays baseline.";
+}
+
+function getDiscoveryOutcome(discovery, selectedCrew) {
+  const bonus = getCrewBonus(selectedCrew);
+  if (discovery.category === "hazard" && bonus.securityScore < discovery.security) {
+    return { failed: true, reward: {}, crewImpact: `Security ${bonus.securityScore}/${discovery.security} - retreat likely.` };
+  }
+
+  const reward = {};
+  Object.entries(discovery.reward || {}).forEach(([key, value]) => {
+    let multiplier = 1;
+    if (key === "alloy" || key === "fuel") multiplier *= bonus.cacheMult;
+    if (key === "data") multiplier *= bonus.dataMult;
+    if (key === "artifacts") multiplier *= bonus.rareMult;
+    reward[key] = Math.max(1, Math.round(value * multiplier));
+  });
+
+  return {
+    failed: false,
+    reward,
+    generatorQuality: discovery.generator ? Number((discovery.generator.base * bonus.generatorMult).toFixed(2)) : null,
+    crewImpact: getCrewImpactText(discovery, selectedCrew, bonus),
+  };
+}
+
+function discoveryCategoryLabel(category) {
+  return (
+    {
+      lowCache: "Resource Cache",
+      mediumCache: "Resource Cache",
+      highCache: "Rich Cache",
+      generator: "Generator Site",
+      hazard: "Hazard",
+      rare: "Rare Find",
+      route: "Route Clue",
+    }[category] || "Discovery"
+  );
+}
+
+function discoveryActionLabel(discovery, failed) {
+  if (failed) return "Attempt Retreat";
+  if (discovery.category === "hazard") return "Secure Hazard";
+  if (discovery.category === "generator") return "Secure Site";
+  if (discovery.category === "rare") return "Recover Relic";
+  return "Recover Loot";
+}
+
+function discoveryTone(category) {
+  if (category === "hazard") return "hazard";
+  if (category === "generator") return "generator";
+  if (category === "rare" || category === "route") return "rare";
+  return "resource";
+}
+
+function rewardEntries(reward = {}) {
+  return Object.entries(reward).filter(([, value]) => value > 0);
 }
 
 function applyPlanetUnlocks(planets) {
@@ -587,6 +688,7 @@ function App() {
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const [mission, setMission] = useState(null);
   const [expeditionDraft, setExpeditionDraft] = useState(null);
+  const [rewardToast, setRewardToast] = useState(null);
   const [log, setLog] = useState(["Scout probe online. Three nearby bodies are within range."]);
   const [crew] = useState({ scouts: 2, engineers: 1, scientists: 1, security: 1 });
   const [purchased, setPurchased] = useState({});
@@ -653,6 +755,12 @@ function App() {
     window.addEventListener("resize", updateMapSize);
     return () => window.removeEventListener("resize", updateMapSize);
   }, []);
+
+  useEffect(() => {
+    if (!rewardToast) return undefined;
+    const timer = setTimeout(() => setRewardToast(null), 2600);
+    return () => clearTimeout(timer);
+  }, [rewardToast]);
 
   function canAfford(cost) {
     if (!cost) return true;
@@ -784,6 +892,12 @@ function App() {
     const outcome = getDiscoveryOutcome(discovery, mission.crew);
     if (outcome.failed) {
       addLog(`${planet.name}: ${discovery.title} forced a retreat. Bring more Security next time.`);
+      setRewardToast({
+        type: "hazard",
+        title: "Expedition retreated",
+        detail: `${discovery.title} needs ${discovery.security} Security.`,
+        reward: {},
+      });
       setMission(null);
       return;
     }
@@ -803,6 +917,14 @@ function App() {
           visited: true,
           discovery: Math.max(item.discovery, discovery.at),
           foundDiscoveries: [...new Set([...(item.foundDiscoveries || []), discovery.id])],
+          discoveryResults: {
+            ...(item.discoveryResults || {}),
+            [discovery.id]: {
+              reward: outcome.reward,
+              generatorQuality: outcome.generatorQuality,
+              crewImpact: outcome.crewImpact,
+            },
+          },
           generatorsFound: discovery.generator ? [...(item.generatorsFound || []), { ...discovery.generator, quality: outcome.generatorQuality }] : item.generatorsFound || [],
         };
       });
@@ -814,6 +936,12 @@ function App() {
       .map(([key, value]) => `+${value} ${label(key)}`)
       .join(", ");
     addLog(`${planet.name}: ${discovery.title} secured${lootText ? ` (${lootText})` : ""}.`);
+    setRewardToast({
+      type: discovery.category,
+      title: discovery.title,
+      detail: lootText || discoveryCategoryLabel(discovery.category),
+      reward: outcome.reward,
+    });
 
     if (discovery.at >= 100) {
       addLog(`${planet.name}: survey complete. Colonization profile ready.`);
@@ -822,28 +950,6 @@ function App() {
     }
 
     setMission((current) => (current ? { ...current, phase: "survey", actionId: null } : null));
-  }
-
-  function getDiscoveryOutcome(discovery, selectedCrew) {
-    const bonus = getCrewBonus(selectedCrew);
-    if (discovery.category === "hazard" && bonus.securityScore < discovery.security) {
-      return { failed: true, reward: {} };
-    }
-
-    const reward = {};
-    Object.entries(discovery.reward || {}).forEach(([key, value]) => {
-      let multiplier = 1;
-      if (key === "alloy" || key === "fuel") multiplier *= bonus.cacheMult;
-      if (key === "data") multiplier *= bonus.dataMult;
-      if (key === "artifacts") multiplier *= bonus.rareMult;
-      reward[key] = Math.max(1, Math.round(value * multiplier));
-    });
-
-    return {
-      failed: false,
-      reward,
-      generatorQuality: discovery.generator ? Number((discovery.generator.base * bonus.generatorMult).toFixed(2)) : null,
-    };
   }
 
   function buyUpgrade(upgrade) {
@@ -1023,7 +1129,7 @@ function App() {
               <X size={17} />
             </button>
             <div className="quickPlanet" style={{ "--planet": selected.color, "--accent": selected.accent }}>
-              <span className="miniPlanet" />
+              {selected.sprite ? <img className="miniPlanetSprite" src={selected.sprite} alt="" /> : <span className="miniPlanet" />}
               <div>
                 <p>{selected.name}</p>
                 <small>{planetStateLabel(getPlanetState(selected, mission))}</small>
@@ -1085,6 +1191,7 @@ function App() {
       )}
 
       {resourcesOpen && <ResourceView resources={resources} income={income} ships={ships} shipyard={shipyard} onClose={() => setResourcesOpen(false)} />}
+      {rewardToast && <RewardToast toast={rewardToast} />}
     </main>
   );
 }
@@ -1155,9 +1262,10 @@ function InspectView({
   outpostUpgradeCost,
 }) {
   const isHome = planet.status === "home";
+  const isActionMode = mission?.planetId === planet.id && mission.phase === "action";
 
   return (
-    <section className="inspectScreen" style={{ "--planet": planet.color, "--accent": planet.accent }}>
+    <section className={`inspectScreen ${isActionMode ? "actionInspect" : ""}`} style={{ "--planet": planet.color, "--accent": planet.accent }}>
       <div className="inspectStars" />
       <header className="inspectTop">
         <button onClick={onClose} aria-label="Back to galaxy">
@@ -1215,6 +1323,7 @@ function PlanetDetails({ planet, mission, crew, ships, durationMult, canAfford, 
   const state = getPlanetState(planet, mission);
   const activeDiscovery = getActiveDiscovery(planet, mission);
   const foundDiscoveries = getFoundDiscoveries(planet);
+  const timelineItems = getDiscoveryProgressItems(planet, activeDiscovery);
   const unvisited = state === "newPlanet";
   const locked = state === "locked";
   const missionCrew = mission?.planetId === planet.id ? mission.crew : null;
@@ -1263,6 +1372,8 @@ function PlanetDetails({ planet, mission, crew, ships, durationMult, canAfford, 
         <StatChip icon={Timer} label="Travel" value={`${Math.ceil(planet.duration * durationMult)}s`} />
       </div>
 
+      {activeDiscovery && <DiscoveryActionCard discovery={activeDiscovery} crew={mission.crew} onResolve={onResolveDiscovery} />}
+
       <div className="progressBlock">
         <div className="progressLabel">
           <span>Survey progress</span>
@@ -1271,6 +1382,7 @@ function PlanetDetails({ planet, mission, crew, ships, durationMult, canAfford, 
         <div className="bar">
           <span style={{ width: `${planet.discovery}%` }} />
         </div>
+        <SurveyTimeline items={timelineItems} progress={planet.discovery} />
       </div>
 
       {missionCrew && (
@@ -1287,21 +1399,23 @@ function PlanetDetails({ planet, mission, crew, ships, durationMult, canAfford, 
         </div>
       )}
 
-      {activeDiscovery && <DiscoveryActionCard discovery={activeDiscovery} crew={mission.crew} onResolve={onResolveDiscovery} />}
-
-      <div className="infoCard">
-        <strong>Survey Log</strong>
+      <div className="infoCard findingsCard">
+        <strong>Findings</strong>
         {foundDiscoveries.length ? (
           <div className="discoveryList">
             {foundDiscoveries.map((discovery) => (
-              <span key={discovery.id}>
-                <Check size={14} />
-                {discovery.title}
-              </span>
+              <div className={`findingItem ${discoveryTone(discovery.category)}`} key={discovery.id}>
+                <Check size={15} />
+                <span>
+                  <strong>{discovery.title}</strong>
+                  <small>{discovery.at}% · {discoveryCategoryLabel(discovery.category)}</small>
+                </span>
+                <RewardChips reward={discovery.result?.reward || discovery.reward} compact />
+              </div>
             ))}
           </div>
         ) : (
-          <p>No discoveries resolved yet.</p>
+          <p>No secured findings yet. Resolve the current discovery to add it here.</p>
         )}
         <small>{planet.profile} / {planet.sizeClass} / {planet.danger} danger</small>
       </div>
@@ -1340,25 +1454,88 @@ function PlanetDetails({ planet, mission, crew, ships, durationMult, canAfford, 
 }
 
 function DiscoveryActionCard({ discovery, crew, onResolve }) {
-  const bonus = getCrewBonus(crew);
-  const hazardBlocked = discovery.category === "hazard" && bonus.securityScore < discovery.security;
+  const outcome = getDiscoveryOutcome(discovery, crew);
+  const hazardBlocked = outcome.failed;
+  const tone = discoveryTone(discovery.category);
+  const hasReward = rewardEntries(outcome.reward).length > 0;
 
   return (
-    <div className={`discoveryAction ${hazardBlocked ? "danger" : ""}`}>
-      <div>
-        <span>{discovery.category === "hazard" ? "Hazard" : discovery.category === "generator" ? "Generator Site" : "Discovery"}</span>
+    <div className={`discoveryAction ${tone} ${hazardBlocked ? "danger" : ""}`}>
+      <div className="discoveryHeader">
+        <span>{discoveryCategoryLabel(discovery.category)}</span>
         <strong>{discovery.title}</strong>
         <p>{discovery.detail}</p>
-        {discovery.category === "hazard" && (
-          <small>
-            Security required: {discovery.security}. Assigned: {bonus.securityScore}.
-          </small>
+      </div>
+
+      <div className="rewardPreview">
+        {hasReward ? <RewardChips reward={outcome.reward} /> : <span className="emptyReward">No recoverable loot</span>}
+        {outcome.generatorQuality && (
+          <span className="rewardChip generatorChip">
+            <Zap size={14} />
+            {outcome.generatorQuality}/s site
+          </span>
         )}
       </div>
+
+      <div className={`crewImpact ${hazardBlocked ? "warning" : ""}`}>
+        {hazardBlocked ? <AlertTriangle size={16} /> : <Users size={16} />}
+        <span>{outcome.crewImpact}</span>
+      </div>
+
       <button onClick={onResolve}>
         {hazardBlocked ? <AlertTriangle size={18} /> : <Check size={18} />}
-        {hazardBlocked ? "Attempt Retreat" : "Resolve Discovery"}
+        {discoveryActionLabel(discovery, hazardBlocked)}
       </button>
+    </div>
+  );
+}
+
+function SurveyTimeline({ items, progress }) {
+  if (!items.length) return null;
+  return (
+    <div className="surveyTimeline" aria-label="Survey discovery timeline">
+      {items.map((item) => {
+        const tone = discoveryTone(item.category);
+        const labelText = item.isResolved || item.isActive ? item.title : item.isReached ? "Signal found" : "???";
+        return (
+          <div className={`timelineMarker ${tone} ${item.isResolved ? "resolved" : ""} ${item.isActive ? "active" : ""} ${item.isReached ? "reached" : ""}`} style={{ left: `${item.at}%` }} key={item.id}>
+            <i />
+            <span>
+              <strong>{item.at}%</strong>
+              <small>{labelText}</small>
+            </span>
+          </div>
+        );
+      })}
+      <em style={{ left: `${Math.min(100, Math.max(0, progress))}%` }} />
+    </div>
+  );
+}
+
+function RewardChips({ reward, compact = false }) {
+  const entries = rewardEntries(reward);
+  if (!entries.length) return null;
+  return (
+    <div className={compact ? "rewardChips compact" : "rewardChips"}>
+      {entries.map(([key, value]) => {
+        const Icon = resourceIcon(key);
+        return (
+          <span className={`rewardChip ${key}`} key={key}>
+            <Icon size={compact ? 12 : 15} />
+            +{value} {label(key)}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function RewardToast({ toast }) {
+  return (
+    <div className={`rewardToast ${discoveryTone(toast.type)}`}>
+      <strong>{toast.title}</strong>
+      <RewardChips reward={toast.reward} compact />
+      <span>{toast.detail}</span>
     </div>
   );
 }
@@ -1540,6 +1717,23 @@ function ResourceView({ resources, income, ships, shipyard, onClose }) {
 
 function PlanetVisual({ planet, variant = "map" }) {
   const Component = variant === "hero" ? "div" : "span";
+
+  if (planet.sprite) {
+    return (
+      <Component className={`${variant === "hero" ? "heroPlanet" : "planetBody"} planetVisual planetSpriteVisual ${planetVisualClass(planet)}`} aria-hidden="true">
+        <span className="spriteOuterGlow" />
+        <img className="planetSpriteImage" src={planet.sprite} alt="" />
+        {variant === "hero" && (
+          <>
+            <span className="spriteIdle idleA" />
+            <span className="spriteIdle idleB" />
+            <span className="spriteIdle idleC" />
+          </>
+        )}
+      </Component>
+    );
+  }
+
   return (
     <Component className={`${variant === "hero" ? "heroPlanet" : "planetBody"} planetVisual ${planetVisualClass(planet)}`} aria-hidden="true">
       <span className="outerGlow" />
@@ -1632,6 +1826,10 @@ function Cost({ cost, compact = false }) {
 
 function label(key) {
   return { fuel: "Fuel", alloy: "Alloy", data: "Data", artifacts: "Artifacts" }[key] || key;
+}
+
+function resourceIcon(key) {
+  return { fuel: Fuel, alloy: Boxes, data: Database, artifacts: Sparkles }[key] || Sparkles;
 }
 
 function format(value) {

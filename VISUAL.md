@@ -58,6 +58,7 @@ Current reference groups:
 - `Visuals/planet-pack-anomaly-set.png`: strange planets, spiky silhouettes, and anomaly-friendly shapes.
 - `Visuals/planet-pack-elemental-orbs.png`: elemental orbs for frozen, volcanic, toxic, energy, and rare planets.
 - `Visuals/planet-pack-orbital-machines.png`: orbital/machine-like planets for advanced or artificial worlds.
+- `Visuals/planet-sprite-reference-01.png` and `Visuals/planet-sprite-reference-02.png`: direct sprite-style references for sharp in-game planet assets.
 - `Visuals/spaceship-pack-silhouettes.png`: compact ship silhouettes for map and fleet readability.
 - `Visuals/spaceship-pack-technical.png`: more technical ship variations and blueprint mood.
 - `Visuals/spaceship-pack-colorful.png`: colorful ship identities for player-built vessels.

@@ -406,6 +406,52 @@ button:disabled {
   position: absolute;
 }
 
+.planetSpriteVisual {
+  --sprite-map-scale: 1.74;
+}
+
+.planetSpriteVisual.visualFrozen {
+  --sprite-map-scale: 1.66;
+}
+
+.planetSpriteVisual.visualSignal {
+  --sprite-map-scale: 1.96;
+}
+
+.planetSpriteVisual .spriteOuterGlow {
+  animation: spriteGlowPulse 4.8s ease-in-out infinite;
+  background: radial-gradient(circle, color-mix(in srgb, var(--planet), transparent 32%), transparent 68%);
+  border-radius: 999px;
+  inset: -42%;
+  opacity: 0.74;
+  z-index: 0;
+}
+
+.planetSpriteImage {
+  display: block;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--planet), transparent 42%));
+  max-width: none;
+  pointer-events: none;
+  position: absolute;
+  user-select: none;
+  z-index: 3;
+}
+
+.planetBody.planetSpriteVisual .planetSpriteImage {
+  height: calc(var(--size) * var(--sprite-map-scale));
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(var(--size) * var(--sprite-map-scale));
+}
+
+.planet:hover .planetSpriteVisual .planetSpriteImage,
+.planet.selected .planetSpriteVisual .planetSpriteImage {
+  filter:
+    drop-shadow(0 0 26px color-mix(in srgb, var(--planet), transparent 24%))
+    saturate(1.08);
+}
+
 .planetSurface {
   background:
     radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.96) 0 7%, rgba(255, 255, 255, 0.28) 8% 15%, transparent 16%),
@@ -927,6 +973,104 @@ button:disabled {
   }
 }
 
+@keyframes spriteGlowPulse {
+  0%,
+  100% {
+    opacity: 0.62;
+    transform: scale(0.96);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes heroSpriteFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.2deg) scale(1);
+  }
+
+  50% {
+    transform: translateY(-9px) rotate(1.1deg) scale(1.018);
+  }
+}
+
+@keyframes dustMoteDrift {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: translate3d(-4px, 8px, 0) scale(var(--idle-scale, 1));
+  }
+
+  45% {
+    opacity: 0.9;
+  }
+
+  70% {
+    transform: translate3d(12px, -10px, 0) scale(calc(var(--idle-scale, 1) * 1.12));
+  }
+}
+
+@keyframes frostSweep {
+  0%,
+  35% {
+    opacity: 0;
+    transform: translateX(-62%) rotate(-12deg);
+  }
+
+  52% {
+    opacity: 0.78;
+  }
+
+  75%,
+  100% {
+    opacity: 0;
+    transform: translateX(260%) rotate(-12deg);
+  }
+}
+
+@keyframes iceSparkle {
+  from {
+    opacity: 0.24;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 0.94;
+    transform: scale(1.24);
+  }
+}
+
+@keyframes signalRingSweep {
+  from {
+    opacity: 0.48;
+    transform: rotate(-14deg) scale(0.98);
+  }
+
+  50% {
+    opacity: 0.86;
+  }
+
+  to {
+    opacity: 0.48;
+    transform: rotate(346deg) scale(1.02);
+  }
+}
+
+@keyframes signalCorePulse {
+  from {
+    opacity: 0.46;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+
+  to {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+}
+
 .planet:hover .planetBody,
 .planet.selected .planetBody {
   transform: scale(1.08);
@@ -1128,6 +1272,18 @@ button:disabled {
   box-shadow: 0 0 26px color-mix(in srgb, var(--planet), transparent 45%);
   height: 48px;
   width: 48px;
+}
+
+.miniPlanetSprite {
+  display: block;
+  flex: 0 0 auto;
+  height: 58px;
+  margin: -5px;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  width: 58px;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--planet), transparent 36%));
 }
 
 .quickPlanet p,
@@ -1401,6 +1557,140 @@ button:disabled {
   width: min(58vw, 255px);
 }
 
+.heroPlanet.planetSpriteVisual {
+  height: min(68vw, 322px);
+  top: 106px;
+  width: min(68vw, 322px);
+}
+
+.heroPlanet.planetSpriteVisual .spriteOuterGlow {
+  inset: -18%;
+  opacity: 0.86;
+}
+
+.heroPlanet.planetSpriteVisual .planetSpriteImage {
+  animation: heroSpriteFloat 6.2s ease-in-out infinite;
+  height: 116%;
+  inset: -8%;
+  object-fit: contain;
+  width: 116%;
+}
+
+.heroPlanet.planetSpriteVisual .spriteIdle {
+  pointer-events: none;
+  position: absolute;
+  z-index: 5;
+}
+
+.heroPlanet.visualBarren .idleA,
+.heroPlanet.visualBarren .idleB,
+.heroPlanet.visualBarren .idleC {
+  --idle-scale: 1;
+  animation: dustMoteDrift 3.8s ease-in-out infinite;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(255, 212, 73, 0.95) 0 4px, transparent 5px),
+    radial-gradient(circle at 62% 30%, rgba(105, 228, 255, 0.9) 0 3px, transparent 4px),
+    radial-gradient(circle at 82% 70%, rgba(255, 143, 61, 0.8) 0 5px, transparent 6px);
+  filter: drop-shadow(0 0 8px rgba(255, 212, 73, 0.55));
+  height: 42px;
+  opacity: 0.76;
+  width: 72px;
+}
+
+.heroPlanet.visualBarren .idleA {
+  left: 2%;
+  top: 64%;
+}
+
+.heroPlanet.visualBarren .idleB {
+  --idle-scale: 0.75;
+  animation-delay: -1.2s;
+  right: 3%;
+  top: 24%;
+}
+
+.heroPlanet.visualBarren .idleC {
+  --idle-scale: 0.58;
+  animation-delay: -2s;
+  left: 26%;
+  top: 8%;
+}
+
+.heroPlanet.visualFrozen .idleA {
+  animation: frostSweep 4.6s ease-in-out infinite;
+  background: linear-gradient(115deg, transparent 10%, rgba(255, 255, 255, 0.0) 34%, rgba(255, 255, 255, 0.58) 48%, rgba(105, 228, 255, 0.2) 58%, transparent 75%);
+  filter: blur(0.2px);
+  height: 70%;
+  left: 16%;
+  opacity: 0;
+  top: 10%;
+  transform: rotate(-12deg);
+  width: 22%;
+}
+
+.heroPlanet.visualFrozen .idleB,
+.heroPlanet.visualFrozen .idleC {
+  animation: iceSparkle 2.4s ease-in-out infinite alternate;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow:
+    0 0 12px rgba(105, 228, 255, 0.8),
+    0 0 24px rgba(255, 255, 255, 0.36);
+  height: 9px;
+  width: 9px;
+}
+
+.heroPlanet.visualFrozen .idleB {
+  right: 16%;
+  top: 20%;
+}
+
+.heroPlanet.visualFrozen .idleC {
+  animation-delay: -1s;
+  bottom: 19%;
+  left: 14%;
+}
+
+.heroPlanet.visualSignal .idleA,
+.heroPlanet.visualSignal .idleB {
+  border: 2px solid rgba(255, 79, 171, 0.65);
+  border-left-color: rgba(105, 228, 255, 0.28);
+  border-right-color: rgba(105, 228, 255, 0.9);
+  border-radius: 50%;
+  height: 48%;
+  left: -7%;
+  opacity: 0.7;
+  top: 28%;
+  transform: rotate(-14deg);
+  width: 114%;
+}
+
+.heroPlanet.visualSignal .idleA {
+  animation: signalRingSweep 7.5s linear infinite;
+}
+
+.heroPlanet.visualSignal .idleB {
+  animation: signalRingSweep 9.8s linear infinite reverse;
+  border-color: rgba(105, 228, 255, 0.54);
+  border-left-color: transparent;
+  border-right-color: rgba(255, 79, 171, 0.78);
+  height: 60%;
+  left: -16%;
+  top: 19%;
+  width: 132%;
+}
+
+.heroPlanet.visualSignal .idleC {
+  animation: signalCorePulse 1.9s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.96), rgba(255, 79, 171, 0.72) 35%, transparent 68%);
+  border-radius: 999px;
+  height: 18%;
+  left: 51%;
+  top: 47%;
+  transform: translate(-50%, -50%);
+  width: 18%;
+}
+
 .heroPlanet .planetSurface {
   box-shadow:
     inset -34px -42px 54px rgba(0, 0, 0, 0.34),
@@ -1423,6 +1713,17 @@ button:disabled {
 .heroPlanet .planetSpark {
   height: 5%;
   width: 5%;
+}
+
+.actionInspect .planetHero {
+  margin-top: 18px;
+  min-height: 350px;
+}
+
+.actionInspect .heroPlanet.planetVisual {
+  height: min(48vw, 220px);
+  top: 118px;
+  width: min(48vw, 220px);
 }
 
 .inspectPanel {
@@ -1606,7 +1907,7 @@ button:disabled {
   border-color: rgba(255, 79, 113, 0.32);
 }
 
-.discoveryAction span {
+.discoveryHeader > span {
   color: var(--yellow);
   display: block;
   font-size: 10px;
@@ -1648,12 +1949,315 @@ button:disabled {
   color: #fff;
 }
 
+.discoveryAction.resource {
+  background:
+    radial-gradient(circle at 92% 14%, rgba(255, 212, 73, 0.24), transparent 30%),
+    linear-gradient(135deg, rgba(255, 212, 73, 0.16), rgba(114, 240, 172, 0.08)),
+    rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 212, 73, 0.28);
+}
+
+.discoveryAction.generator {
+  background:
+    radial-gradient(circle at 92% 14%, rgba(105, 228, 255, 0.28), transparent 30%),
+    linear-gradient(135deg, rgba(105, 228, 255, 0.16), rgba(114, 240, 172, 0.08)),
+    rgba(255, 255, 255, 0.11);
+  border-color: rgba(105, 228, 255, 0.3);
+}
+
+.discoveryAction.rare {
+  background:
+    radial-gradient(circle at 92% 14%, rgba(255, 79, 171, 0.28), transparent 30%),
+    linear-gradient(135deg, rgba(255, 79, 171, 0.17), rgba(255, 212, 73, 0.08)),
+    rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 79, 171, 0.34);
+}
+
+.discoveryHeader > span {
+  letter-spacing: 0.04em;
+}
+
+.rewardPreview {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rewardChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.rewardChip,
+.emptyReward {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.9);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 950;
+  gap: 5px;
+  min-height: 30px;
+  padding: 6px 9px;
+}
+
+.rewardChip.fuel {
+  background: rgba(105, 228, 255, 0.16);
+  border-color: rgba(105, 228, 255, 0.28);
+}
+
+.rewardChip.alloy {
+  background: rgba(255, 212, 73, 0.18);
+  border-color: rgba(255, 212, 73, 0.3);
+}
+
+.rewardChip.data {
+  background: rgba(125, 77, 255, 0.18);
+  border-color: rgba(125, 77, 255, 0.32);
+}
+
+.rewardChip.artifacts,
+.generatorChip {
+  background: rgba(255, 79, 171, 0.18);
+  border-color: rgba(255, 79, 171, 0.34);
+}
+
+.rewardChips.compact {
+  gap: 5px;
+}
+
+.rewardChips.compact .rewardChip {
+  font-size: 11px;
+  min-height: 24px;
+  padding: 4px 7px;
+}
+
+.crewImpact {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.78);
+  display: flex;
+  font-size: 12px;
+  font-weight: 800;
+  gap: 8px;
+  padding: 9px 10px;
+}
+
+.crewImpact svg {
+  color: var(--cyan);
+  flex: 0 0 auto;
+}
+
+.crewImpact.warning svg {
+  color: #ff8a5c;
+}
+
+.surveyTimeline {
+  height: 58px;
+  margin-top: 12px;
+  position: relative;
+}
+
+.surveyTimeline::before {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  content: "";
+  height: 3px;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 15px;
+}
+
+.surveyTimeline > em {
+  background: #fff;
+  border: 2px solid var(--cyan);
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(105, 228, 255, 0.62);
+  height: 13px;
+  position: absolute;
+  top: 10px;
+  transform: translateX(-50%);
+  width: 13px;
+  z-index: 3;
+}
+
+.timelineMarker {
+  min-width: 46px;
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+}
+
+.timelineMarker i {
+  background: rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  display: block;
+  height: 22px;
+  margin: 0 auto 5px;
+  width: 22px;
+}
+
+.timelineMarker span,
+.timelineMarker strong,
+.timelineMarker small {
+  display: block;
+  text-align: center;
+}
+
+.timelineMarker strong {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 10px;
+}
+
+.timelineMarker small {
+  color: rgba(255, 255, 255, 0.54);
+  font-size: 9px;
+  line-height: 1.1;
+  margin-top: 1px;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timelineMarker.resolved i {
+  background: var(--green);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 12px rgba(114, 240, 172, 0.5);
+}
+
+.timelineMarker.active i {
+  animation: urgentPulse 0.9s ease-in-out infinite alternate;
+  background: var(--yellow);
+  border-color: #fff;
+  box-shadow: 0 0 16px rgba(255, 212, 73, 0.72);
+}
+
+.timelineMarker.generator i {
+  background: rgba(105, 228, 255, 0.8);
+}
+
+.timelineMarker.hazard i {
+  background: rgba(255, 79, 113, 0.82);
+}
+
+.timelineMarker.rare i {
+  background: rgba(255, 79, 171, 0.82);
+}
+
+.findingsCard > strong {
+  margin-bottom: 10px;
+}
+
+.findingItem {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: auto 1fr;
+  padding: 9px;
+}
+
+.findingItem > svg {
+  color: var(--green);
+}
+
+.findingItem > span {
+  display: block;
+}
+
+.findingItem > span strong {
+  font-size: 13px;
+  margin: 0;
+}
+
+.findingItem > span small {
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 11px;
+  margin: 2px 0 0;
+}
+
+.findingItem .rewardChips {
+  grid-column: 2;
+}
+
+.rewardToast {
+  animation: toastIn 2.6s ease both;
+  backdrop-filter: blur(18px);
+  background: rgba(8, 10, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  bottom: max(84px, calc(env(safe-area-inset-bottom) + 74px));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34);
+  display: grid;
+  gap: 7px;
+  left: 50%;
+  padding: 12px 14px;
+  position: fixed;
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 32px));
+  z-index: 40;
+}
+
+.rewardToast.resource {
+  border-color: rgba(255, 212, 73, 0.32);
+}
+
+.rewardToast.generator {
+  border-color: rgba(105, 228, 255, 0.34);
+}
+
+.rewardToast.hazard {
+  border-color: rgba(255, 79, 113, 0.38);
+}
+
+.rewardToast.rare {
+  border-color: rgba(255, 79, 171, 0.38);
+}
+
+.rewardToast strong {
+  font-size: 14px;
+}
+
+.rewardToast > span {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 12px;
+}
+
+@keyframes toastIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.96);
+  }
+
+  14%,
+  82% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.98);
+  }
+}
+
 .discoveryList {
   display: grid;
   gap: 7px;
 }
 
-.discoveryList span {
+.discoveryList > span {
   align-items: center;
   color: rgba(255, 255, 255, 0.78);
   display: flex;
@@ -1662,7 +2266,7 @@ button:disabled {
   gap: 7px;
 }
 
-.discoveryList svg {
+.discoveryList > span svg {
   color: var(--green);
 }
 
